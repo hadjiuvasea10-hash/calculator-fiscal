@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f56c4">
+<meta name="theme-color" content="#ffd23f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,327 +14,397 @@
 <title>Calculator Fiscal Moldova</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* Layout: one column tool — header, tab strip, two-pane card (inputs | breakdown), notes. */
+/* Layout: app shell — sticky cartoon header, home = grouped sticker tiles, calculator = inputs card + results card. */
 :root{
-  --bg:#f3f5f9; --surface:#ffffff; --fg:#141a26; --muted:#5b6577; --line:#d9dfea;
-  --accent:#1f56c4; --accent-soft:#e6eefc; --gold:#b7791f; --good:#1d7a4c; --warn:#a4470f; --warn-soft:#fdf0e6;
-  --display:"Unbounded", "Manrope", system-ui, sans-serif;
-  --body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --bg:#dcefff; --dot:#c4e2ff; --surface:#ffffff; --surface2:#f3f8ff;
+  --fg:#1c1640; --muted:#5a5680; --ink:#1c1640; --on:#1c1640; --line:#e3e6f5;
+  --accent:#2f5fe0; --minus:#d23c3c; --plus:#128a4c;
+  --yellow:#ffd23f; --pink:#ff8fb1; --green:#4fd18b; --blue:#6aa8ff; --orange:#ff9f5a; --purple:#a98bff; --teal:#45d4c8;
+  --display:"Fredoka", "Nunito", system-ui, sans-serif;
+  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f141d; --surface:#171e2b; --fg:#e8ecf4; --muted:#9aa5b8; --line:#2a3445;
-  --accent:#7ea6ff; --accent-soft:#1d2a47; --gold:#e2b25a; --good:#5fcf97; --warn:#f0a06a; --warn-soft:#3a2618; color-scheme:dark }}
+  --bg:#151a36; --dot:#1d2448; --surface:#232a52; --surface2:#1b2146;
+  --fg:#f3f4ff; --muted:#b3b8de; --ink:#070818; --line:#343c6c;
+  --accent:#9db8ff; --minus:#ff8f8f; --plus:#6ee3a6; color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#0f141d; --surface:#171e2b; --fg:#e8ecf4; --muted:#9aa5b8; --line:#2a3445;
-  --accent:#7ea6ff; --accent-soft:#1d2a47; --gold:#e2b25a; --good:#5fcf97; --warn:#f0a06a; --warn-soft:#3a2618; color-scheme:dark }
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{margin:0}
+  --bg:#151a36; --dot:#1d2448; --surface:#232a52; --surface2:#1b2146;
+  --fg:#f3f4ff; --muted:#b3b8de; --ink:#070818; --line:#343c6c;
+  --accent:#9db8ff; --minus:#ff8f8f; --plus:#6ee3a6; color-scheme:dark }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 48px}
-.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,4vw,2.2rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1 span{color:var(--accent)}
-.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
-.year{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);white-space:nowrap}
-.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
-.tab{appearance:none;border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
-@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.card h2{font-family:var(--display);font-weight:500;font-size:1rem;margin:0;letter-spacing:.01em}
-.field{display:flex;flex-direction:column;gap:6px}
-label,.lbl{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-input[type=number],select{width:100%;font:inherit;font-family:var(--mono);font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-select{font-family:var(--body);font-size:.95rem}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:.88rem;padding:9px 8px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
-.check{display:flex;align-items:center;gap:10px;font-size:.93rem;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:500}
-.check input{width:18px;height:18px;accent-color:var(--accent)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hero{display:flex;flex-direction:column;gap:2px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
-.hero .v{font-family:var(--mono);font-weight:600;font-size:clamp(1.7rem,5vw,2.3rem);color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.lines{display:flex;flex-direction:column}
-.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.94rem}
-.line:last-child{border-bottom:0}
-.line .k{color:var(--muted)} .line .k small{display:block;font-size:.76rem}
-.line .n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.line.neg .n{color:var(--warn)} .line.tot{font-weight:700} .line.tot .k{color:var(--fg)}
-.line.emp .n{color:var(--gold)}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
-.bar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend b{width:10px;height:10px;border-radius:3px;display:inline-block}
-.note{background:var(--warn-soft);color:var(--fg);border-radius:8px;padding:10px 12px;font-size:.86rem}
-.note[hidden]{display:none!important}
-.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.rate{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
-.rate .p{font-family:var(--mono);font-weight:600;font-size:1.15rem;color:var(--accent)}
-.rate .d{font-size:.8rem;color:var(--muted);line-height:1.35}
-footer{font-size:.82rem;color:var(--muted);max-width:75ch}
-footer a{color:var(--accent)}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s ease}}
-</style>
+html,body{margin:0}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 2px, transparent 2.5px);background-size:22px 22px;
+  color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh;
+  padding-left:max(14px, env(safe-area-inset-left,0px));padding-right:max(14px, env(safe-area-inset-right,0px));padding-block:12px 40px}
+.app{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-<div class="wrap">
-  <header>
+/* header */
+.top{display:flex;align-items:center;gap:14px;background:var(--yellow);color:var(--on);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:12px 16px}
+.mascot{width:74px;height:74px;flex:none}
+@media (prefers-reduced-motion:no-preference){.mascot{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}}
+.top h1{font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,5vw,2.1rem);line-height:1.05;margin:0}
+.top p{margin:4px 0 0;font-weight:700;font-size:.92rem}
+.badge{display:inline-block;background:var(--surface);color:var(--fg);border:2.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-family:var(--display);font-size:.8rem;transform:rotate(-3deg);margin-left:6px;vertical-align:middle}
+.bubble{position:relative;background:var(--surface);color:var(--fg);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:.95rem}
+.bubble::before{content:"";position:absolute;left:34px;top:-12px;width:18px;height:18px;background:var(--surface);border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
+.bubble b{font-family:var(--display);color:var(--accent);font-weight:600}
+.bubble button{float:right;background:none;border:0;cursor:pointer;font-family:var(--display);color:var(--accent);font-weight:600;padding:0 0 0 10px}
+
+/* home */
+.group{display:flex;flex-direction:column;gap:12px}
+.group h2{font-family:var(--display);font-weight:600;font-size:1.25rem;margin:4px 0 0;display:flex;align-items:center;gap:10px}
+.group h2 span{background:var(--surface);border:2.5px solid var(--ink);border-radius:999px;padding:0 12px;box-shadow:3px 3px 0 var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:12px;cursor:pointer;text-decoration:none;min-width:0;transition:transform .12s, box-shadow .12s}
+.tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.tile .ic{width:54px;height:54px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center}
+.tile .ic svg{width:40px;height:40px}
+.tile b{font-family:var(--display);font-weight:600;font-size:1.08rem;line-height:1.15}
+.tile small{font-size:.8rem;font-weight:700;opacity:.78;line-height:1.3}
+
+/* calculator view */
+.bar-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{text-decoration:none;color:var(--fg);background:var(--surface);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-family:var(--display);font-weight:600;cursor:pointer}
+.back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ctitle{display:flex;align-items:center;gap:12px;min-width:0}
+.ctitle .ic{width:52px;height:52px;flex:none;background:var(--c);border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.ctitle .ic svg{width:38px;height:38px}
+.ctitle h2{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,4.5vw,1.8rem);margin:0;line-height:1.1}
+.ctitle p{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:.9rem}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.field{display:flex;flex-direction:column;gap:5px}
+.field[hidden]{display:none!important}
+.field label{font-weight:800;font-size:.86rem;color:var(--muted)}
+.inp{display:flex;align-items:stretch;border:3px solid var(--ink);border-radius:14px;background:var(--surface2);overflow:hidden}
+.inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-family:var(--display);font-weight:600;font-size:1.15rem;padding:9px 12px;outline:none}
+.inp select{font-family:var(--body);font-weight:700;font-size:.98rem}
+.inp:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.inp .u{display:grid;place-items:center;padding:0 12px;background:var(--c);color:var(--on);border-left:3px solid var(--ink);font-weight:800;font-size:.85rem}
+.seg{display:flex;gap:6px;background:var(--surface2);border:3px solid var(--ink);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:7px 8px;font-weight:800;font-size:.86rem;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--c);color:var(--on);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;cursor:pointer}
+.check input{appearance:none;width:26px;height:26px;flex:none;border:3px solid var(--ink);border-radius:8px;background:var(--surface2);display:grid;place-items:center;cursor:pointer;margin:0}
+.check input:checked{background:var(--c)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.hero{background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;transform:rotate(-1deg);box-shadow:4px 4px 0 var(--ink)}
+.hero .l{font-weight:800;font-size:.85rem}
+.hero .v{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,6.5vw,2.5rem);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .s{font-weight:700;font-size:.85rem;opacity:.85}
+.lines{display:flex;flex-direction:column}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:2px dashed var(--line);font-size:.96rem}
+.line:last-child{border-bottom:0}
+.line .k{color:var(--muted);font-weight:700}
+.line .k small{display:block;font-size:.78rem;font-weight:600}
+.line .n{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.line.neg .n{color:var(--minus)} .line.pos .n{color:var(--plus)}
+.line.tot .k{color:var(--fg);font-weight:800} .line.tot .n{font-weight:700;font-size:1.06rem}
+.stack{display:flex;height:22px;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--surface2)}
+.stack i{display:block;height:100%;border-right:2px solid var(--ink)}
+.stack i:last-child{border-right:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{width:13px;height:13px;border-radius:4px;border:2px solid var(--ink);display:inline-block}
+.note{background:var(--surface2);border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;font-size:.88rem;font-weight:600}
+.note[hidden]{display:none!important}
+.note.warn{border-style:solid;background:var(--pink);color:var(--on)}
+.tbl{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;max-height:340px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--c);color:var(--on);font-family:var(--display);font-weight:600;border-bottom:3px solid var(--ink)}
+.empt{color:var(--muted);font-weight:700}
+footer{font-size:.82rem;color:var(--muted);font-weight:600;max-width:80ch}
+footer a{color:var(--accent)}
+.fade{animation:none}
+@media (prefers-reduced-motion:no-preference){.fade{animation:pop .22s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="112" rx="30" ry="5" fill="var(--ink)" opacity=".18"/>
+      <path d="M22 66c-10 2-12 12-6 16M98 66c10 2 12 12 6 16" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="60" cy="58" r="46" fill="#ffd23f" stroke="var(--ink)" stroke-width="5"/>
+      <circle cx="60" cy="58" r="35" fill="#ffe27a" stroke="#e0a800" stroke-width="3" stroke-dasharray="5 6"/>
+      <ellipse cx="46" cy="52" rx="7" ry="9" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
+      <ellipse cx="74" cy="52" rx="7" ry="9" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
+      <circle cx="48" cy="54" r="3.6" fill="var(--ink)"/><circle cx="76" cy="54" r="3.6" fill="var(--ink)"/>
+      <circle cx="37" cy="69" r="5" fill="#ff8fb1"/><circle cx="83" cy="69" r="5" fill="#ff8fb1"/>
+      <path d="M48 71c6 8 18 8 24 0" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+      <text x="60" y="32" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="var(--ink)">LEI</text>
+    </svg>
     <div>
-      <h1>Calculator <span>Fiscal</span> Moldova</h1>
-      <p class="sub">Salarii, contribuții, TVA, impozit pe venit și dividende, calculate după cotele din Codul fiscal al Republicii Moldova.</p>
+      <h1>Calc Fiscal <span class="badge">2026</span></h1>
+      <p>15 calculatoare de bani pentru Moldova</p>
     </div>
-    <div class="year">cote 2026</div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Calculatoare">
-    <button class="tab" role="tab" data-tab="salariu" aria-selected="true">Salariu</button>
-    <button class="tab" role="tab" data-tab="tva" aria-selected="false">TVA</button>
-    <button class="tab" role="tab" data-tab="profit" aria-selected="false">Impozit pe venit firmă</button>
-    <button class="tab" role="tab" data-tab="dividende" aria-selected="false">Dividende</button>
-  </nav>
-
-  <!-- SALARIU -->
-  <section class="panel" id="p-salariu" role="tabpanel">
-    <div class="card">
-      <h2>Date angajat</h2>
-      <div class="seg" role="group" aria-label="Direcția calculului">
-        <button id="s-dir-gross" aria-pressed="true">Din brut în net</button>
-        <button id="s-dir-net" aria-pressed="false">Din net în brut</button>
-      </div>
-      <div class="field">
-        <label for="s-amount" id="s-amount-lbl">Salariu brut lunar (lei)</label>
-        <input type="number" id="s-amount" min="0" step="100" value="12000" inputmode="decimal">
-      </div>
-      <label class="check"><input type="checkbox" id="s-personal" checked> Scutire personală (2 475 lei/lună)</label>
-      <label class="check"><input type="checkbox" id="s-spouse"> Scutire pentru soț/soție (1 815 lei/lună)</label>
-      <div class="field">
-        <label for="s-deps">Persoane întreținute (825 lei/lună fiecare)</label>
-        <input type="number" id="s-deps" min="0" max="10" step="1" value="0">
-      </div>
-      <div class="note" id="s-note-cap" hidden>Venitul anual depășește 360 000 lei, așa că scutirile nu se aplică.</div>
-      <div class="note" id="s-note-min" hidden>Sub salariul minim de 6 300 lei. La normă întreagă, contribuțiile CNAS se calculează cel puțin din salariul minim.</div>
-    </div>
-    <div class="card">
-      <div class="hero"><span class="lbl">Salariu net în mână</span><span class="v" id="s-net">0</span></div>
-      <div class="lines" id="s-lines"></div>
-      <div class="bar" id="s-bar" aria-hidden="true"></div>
-      <div class="legend">
-        <span><b style="background:var(--accent)"></b>Net angajat</span>
-        <span><b style="background:var(--warn)"></b>Impozit + CNAM</span>
-        <span><b style="background:var(--gold)"></b>CNAS angajator</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- TVA -->
-  <section class="panel" id="p-tva" role="tabpanel" hidden>
-    <div class="card">
-      <h2>Calcul TVA</h2>
-      <div class="seg" role="group" aria-label="Tip calcul TVA">
-        <button id="v-add" aria-pressed="true">Adaugă TVA</button>
-        <button id="v-extract" aria-pressed="false">Extrage TVA din preț</button>
-      </div>
-      <div class="field">
-        <label for="v-amount" id="v-amount-lbl">Suma fără TVA (lei)</label>
-        <input type="number" id="v-amount" min="0" step="10" value="1000" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label for="v-rate">Cota TVA</label>
-        <select id="v-rate">
-          <option value="20" selected>20% · cota standard</option>
-          <option value="12">12% · cotă redusă</option>
-          <option value="8">8% · cotă redusă (unele alimente de bază, medicamente etc.)</option>
-          <option value="0">0% · cota zero (export, livrări scutite cu drept de deducere)</option>
-        </select>
-      </div>
-      <div class="note">Cota redusă depinde de categoria exactă a mărfii sau serviciului. Verifică art. 96 din Codul fiscal pentru produsul tău.</div>
-    </div>
-    <div class="card">
-      <div class="hero"><span class="lbl">TVA</span><span class="v" id="v-vat">0</span></div>
-      <div class="lines" id="v-lines"></div>
-    </div>
-  </section>
-
-  <!-- PROFIT -->
-  <section class="panel" id="p-profit" role="tabpanel" hidden>
-    <div class="card">
-      <h2>Impozit pe venit al firmei</h2>
-      <div class="field">
-        <label for="f-regime">Regim fiscal</label>
-        <select id="f-regime">
-          <option value="general" selected>Regim general · 12% din profit</option>
-          <option value="imm">IMM neplătitor de TVA · 4% din venit</option>
-          <option value="ii">Întreprindere individuală · 12% din profit</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-rev">Venituri anuale (lei)</label>
-        <input type="number" id="f-rev" min="0" step="1000" value="800000" inputmode="decimal">
-      </div>
-      <div class="field" id="f-exp-wrap">
-        <label for="f-exp">Cheltuieli deductibile anuale (lei)</label>
-        <input type="number" id="f-exp" min="0" step="1000" value="550000" inputmode="decimal">
-      </div>
-      <div class="note" id="f-note"></div>
-    </div>
-    <div class="card">
-      <div class="hero"><span class="lbl">Impozit pe venit de plată</span><span class="v" id="f-tax">0</span></div>
-      <div class="lines" id="f-lines"></div>
-    </div>
-  </section>
-
-  <!-- DIVIDENDE -->
-  <section class="panel" id="p-dividende" role="tabpanel" hidden>
-    <div class="card">
-      <h2>Dividende către asociați</h2>
-      <div class="field">
-        <label for="d-amount">Dividende brute (lei)</label>
-        <input type="number" id="d-amount" min="0" step="1000" value="100000" inputmode="decimal">
-      </div>
-      <div class="note">Firma reține 6% la sursă și transferă impozitul la buget până la data de 25 a lunii următoare plății.</div>
-    </div>
-    <div class="card">
-      <div class="hero"><span class="lbl">Primești în mână</span><span class="v" id="d-net">0</span></div>
-      <div class="lines" id="d-lines"></div>
-    </div>
-  </section>
-
-  <section class="card" aria-label="Cote folosite">
-    <h2>Cotele folosite în calcul</h2>
-    <div class="rates">
-      <div class="rate"><div class="p">12%</div><div class="d">Impozit pe venit, salarii și firme</div></div>
-      <div class="rate"><div class="p">9%</div><div class="d">CNAM (medicală), reținută din salariu</div></div>
-      <div class="rate"><div class="p">24%</div><div class="d">CNAS (socială), plătită de angajator</div></div>
-      <div class="rate"><div class="p">29 700</div><div class="d">Scutire personală, lei/an (venit anual sub 360 000 lei)</div></div>
-      <div class="rate"><div class="p">6 300</div><div class="d">Salariul minim pe țară, lei/lună</div></div>
-      <div class="rate"><div class="p">20%</div><div class="d">TVA, cota standard</div></div>
-      <div class="rate"><div class="p">4%</div><div class="d">IMM neplătitor de TVA, din venitul din activitatea operațională</div></div>
-      <div class="rate"><div class="p">6%</div><div class="d">Impozit pe dividende</div></div>
-    </div>
-  </section>
+  <main id="view"></main>
 
   <footer>
-    Rezultatele sunt orientative, pentru 2026, și nu înlocuiesc un contabil. Scutirile se aplică lunar ca estimare; corecția finală se face la declarația anuală. Pentru 2027 Guvernul a propus modificări (scutire personală 40 000 lei, alte cote), care nu sunt incluse aici.
-    Surse: <a href="https://monitorul.fisc.md/ru/scutirile-personale-pentru-anul-2026-nu-au-fost-revizuite/" target="_blank" rel="noopener">Monitorul Fiscal FISC.MD</a>, <a href="https://gov.md/ro/node/5613" target="_blank" rel="noopener">gov.md</a>, <a href="https://assets.kpmg.com/content/dam/kpmg/md/pdf/2026/Tax-Card-MD-2026-RO.pdf" target="_blank" rel="noopener">KPMG Mic Ghid Fiscal 2026</a>.
+    Rezultatele sunt orientative și folosesc regulile din 2026. Nu înlocuiesc un contabil sau un consultant financiar. Modificările propuse în politica fiscală pentru 2027 nu sunt incluse.
+    Surse: <a href="https://monitorul.fisc.md/ru/scutirile-personale-pentru-anul-2026-nu-au-fost-revizuite/" target="_blank" rel="noopener">FISC.MD</a>,
+    <a href="https://gov.md/ro/node/5613" target="_blank" rel="noopener">gov.md</a>,
+    <a href="https://assets.kpmg.com/content/dam/kpmg/md/pdf/2026/Tax-Card-MD-2026-RO.pdf" target="_blank" rel="noopener">KPMG Ghid Fiscal 2026</a>,
+    <a href="https://wageindicator.org/ro-md/munca-in-moldova/legislatia-muncii/remuneratie-si-timp-de-lucru" target="_blank" rel="noopener">Codul muncii (rezumat)</a>.
   </footer>
 </div>
 
 <script>
-const R = {ipv:.12, cnam:.09, cnas:.24, personal:2475, spouse:1815, dep:825, cap:360000, min:6300, div:.06, imm:.04, corp:.12};
-const $ = id => document.getElementById(id);
-const r2 = x => Math.round(x*100)/100;
-const fmt = x => r2(x).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' lei';
-const num = id => Math.max(0, parseFloat($(id).value) || 0);
-const line = (k, n, cls='', sub='') => `<div class="line ${cls}"><span class="k">${k}${sub?`<small>${sub}</small>`:''}</span><span class="n">${n}</span></div>`;
+/* ===== Reguli 2026 ===== */
+const R={ipv:.12,cnam:.09,cnas:.24,personal:2475,spouse:1815,dep:825,cap:360000,min:6300,div:.06,imm:.04,corp:.12,depTax:6};
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>(isFinite(x)?r2(x):0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
+const fmt0=x=>Math.round(isFinite(x)?x:0).toLocaleString('ro-MD')+' lei';
+const pct=x=>(isFinite(x)?r2(x*100):0).toLocaleString('ro-MD',{maximumFractionDigits:2})+'%';
+const nr=x=>(isFinite(x)?x:0).toLocaleString('ro-MD',{maximumFractionDigits:2});
 
-/* ---- tabs ---- */
-const tabs = [...document.querySelectorAll('.tab')];
-function show(name){
-  if(!tabs.some(t=>t.dataset.tab===name)) name='salariu';
-  tabs.forEach(t=>t.setAttribute('aria-selected', t.dataset.tab===name));
-  document.querySelectorAll('[role=tabpanel]').forEach(p=>p.hidden = p.id!=='p-'+name);
+function salary(gross,o={personal:true,spouse:false,deps:0}){
+  const cnam=r2(gross*R.cnam), capped=gross*12>R.cap;
+  const ex=capped?0:(o.personal?R.personal:0)+(o.spouse?R.spouse:0)+(o.deps||0)*R.dep;
+  const base=Math.max(0,r2(gross-cnam-ex)), ipv=r2(base*R.ipv), net=r2(gross-cnam-ipv), cnas=r2(gross*R.cnas);
+  return {gross,cnam,ex,base,ipv,net,cnas,cost:r2(gross+cnas),capped};
 }
-tabs.forEach(t=>t.addEventListener('click',()=>{ history.replaceState(null,'','#'+t.dataset.tab); show(t.dataset.tab); }));
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-show(location.hash.slice(1));
+function netToGross(t,o){let lo=0,hi=t*2+10000;for(let i=0;i<80;i++){const m=(lo+hi)/2;salary(m,o).net<t?lo=m:hi=m}return r2(hi)}
+function annuity(P,r,n){return r?P*r/(1-Math.pow(1+r,-n)):P/n}
+function irr(flows){const npv=r=>flows.reduce((s,f,t)=>s+f/Math.pow(1+r,t),0);if(npv(0)>=0)return 0;let lo=0,hi=1;for(let i=0;i<100;i++){const m=(lo+hi)/2;npv(m)<0?lo=m:hi=m}return (lo+hi)/2}
 
-/* ---- salary ---- */
-function salary(gross, o){
-  const cnam = r2(gross*R.cnam);
-  const capped = gross*12 > R.cap;
-  let ex = 0;
-  if(!capped){ ex = (o.personal?R.personal:0) + (o.spouse?R.spouse:0) + o.deps*R.dep; }
-  const base = Math.max(0, r2(gross - cnam - ex));
-  const ipv = r2(base*R.ipv);
-  const net = r2(gross - cnam - ipv);
-  const cnas = r2(gross*R.cnas);
-  return {gross, cnam, ex, base, ipv, net, cnas, cost:r2(gross+cnas), capped};
-}
-function netToGross(target, o){
-  let lo=0, hi=target*2+10000;
-  for(let i=0;i<80;i++){ const m=(lo+hi)/2; salary(m,o).net < target ? lo=m : hi=m; }
-  return r2(hi);
-}
-let sDir = 'gross';
-function calcSalary(){
-  const o = {personal:$('s-personal').checked, spouse:$('s-spouse').checked, deps:Math.floor(num('s-deps'))};
-  const amt = num('s-amount');
-  const gross = sDir==='gross' ? amt : netToGross(amt,o);
-  const s = salary(gross,o);
-  $('s-net').textContent = fmt(sDir==='gross' ? s.net : s.gross);
-  document.querySelector('#p-salariu .hero .lbl').textContent = sDir==='gross' ? 'Salariu net în mână' : 'Salariu brut necesar';
-  $('s-lines').innerHTML =
-    line('Salariu brut', fmt(s.gross)) +
-    line('CNAM 9%', '− '+fmt(s.cnam), 'neg', 'asigurare medicală, angajat') +
-    line('Scutiri aplicate', fmt(s.ex), '', s.capped?'nu se aplică peste 360 000 lei/an':'') +
-    line('Venit impozabil', fmt(s.base)) +
-    line('Impozit pe venit 12%', '− '+fmt(s.ipv), 'neg') +
-    line('Salariu net', fmt(s.net), 'tot') +
-    line('CNAS 24%', '+ '+fmt(s.cnas), 'emp', 'plătită de angajator, peste brut') +
-    line('Cost total angajator', fmt(s.cost), 'tot');
-  const c = s.cost||1;
-  $('s-bar').innerHTML = `<i style="width:${s.net/c*100}%;background:var(--accent)"></i><i style="width:${(s.cnam+s.ipv)/c*100}%;background:var(--warn)"></i><i style="width:${s.cnas/c*100}%;background:var(--gold)"></i>`;
-  $('s-note-cap').hidden = !s.capped;
-  $('s-note-min').hidden = !(s.gross>0 && s.gross<R.min);
-}
-function setDir(d){
-  sDir=d; $('s-dir-gross').setAttribute('aria-pressed',d==='gross'); $('s-dir-net').setAttribute('aria-pressed',d==='net');
-  $('s-amount-lbl').textContent = d==='gross' ? 'Salariu brut lunar (lei)' : 'Salariu net dorit (lei)';
-  calcSalary();
-}
-$('s-dir-gross').onclick=()=>setDir('gross'); $('s-dir-net').onclick=()=>setDir('net');
-['s-amount','s-personal','s-spouse','s-deps'].forEach(id=>$(id).addEventListener('input',calcSalary));
+/* ===== Iconițe ===== */
+const S='stroke="var(--on)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const IC={
+ salariu:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="5" y="13" width="38" height="22" rx="4" fill="#7ee0a6"/><circle cx="24" cy="24" r="6" fill="#fff"/><path d="M11 19h0M37 29h0"/></svg>`,
+ tva:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M12 6h24v35l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M18 28l12-12"/><circle cx="19" cy="17" r="2.5" fill="#ff8fb1"/><circle cx="29" cy="27" r="2.5" fill="#ff8fb1"/></svg>`,
+ firma:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="10" y="9" width="28" height="33" rx="3" fill="#fff"/><rect x="15" y="15" width="6" height="6" fill="#6aa8ff"/><rect x="27" y="15" width="6" height="6" fill="#6aa8ff"/><rect x="15" y="25" width="6" height="6" fill="#6aa8ff"/><rect x="27" y="25" width="6" height="6" fill="#6aa8ff"/><path d="M21 42v-6h6v6"/></svg>`,
+ dividende:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="25" r="16" fill="#fff"/><path d="M24 25V9a16 16 0 0 1 15.4 11.5z" fill="#ffd23f"/></svg>`,
+ credit:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M6 18L24 7l18 11z" fill="#ffd23f"/><path d="M11 22v13M20 22v13M28 22v13M37 22v13M6 40h36"/></svg>`,
+ depozit:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="25" cy="9" r="4.5" fill="#ffd23f"/><ellipse cx="24" cy="28" rx="15" ry="11" fill="#ff8fb1"/><path d="M14 21l-2-6 7 3" fill="#ff8fb1"/><path d="M17 38v4M31 38v4M21 19h7"/><circle cx="16" cy="26" r="1.2" fill="var(--on)"/><rect x="37" y="25" width="5" height="6" rx="2" fill="#ff8fb1"/></svg>`,
+ vms:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="7" y="8" width="34" height="26" rx="3" fill="#fff"/><path d="M13 16h22M13 22h13"/><path d="M28 38l-1 6 5-2 5 2-1-6" fill="#ff8fb1"/><circle cx="32" cy="33" r="6" fill="#ffd23f"/></svg>`,
+ inflatie:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M24 5c8 0 13 6 13 13 0 9-7 15-13 15S11 27 11 18c0-7 5-13 13-13z" fill="#ff8fb1"/><path d="M21 33h6l-3 4z" fill="#ff8fb1"/><path d="M24 37c-4 3 4 5 0 8"/><path d="M18 13c1-2 3-3 5-3" stroke="#fff"/></svg>`,
+ pret:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M6 23L23 6h19v19L25 42z" fill="#ffd23f"/><circle cx="34" cy="14" r="3.2" fill="#fff"/><path d="M17 26l8 8"/></svg>`,
+ prag:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M8 7v33h33"/><path d="M12 37L39 12"/><path d="M12 25h27" stroke-dasharray="3 5"/><circle cx="25.5" cy="24.5" r="4.5" fill="#4fd18b"/></svg>`,
+ amortizare:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="7" y="9" width="9" height="31" rx="2" fill="#6aa8ff"/><rect x="20" y="18" width="9" height="22" rx="2" fill="#6aa8ff"/><rect x="33" y="28" width="9" height="12" rx="2" fill="#6aa8ff"/></svg>`,
+ leasing:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M5 31v-7l3-1 5-9h20l6 9h3l1 8z" fill="#ff9f5a"/><path d="M15 17l-3 6h24l-4-6z" fill="#fff"/><circle cx="14" cy="32" r="4.5" fill="#fff"/><circle cx="34" cy="32" r="4.5" fill="#fff"/></svg>`,
+ ore:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="26" r="16" fill="#fff"/><path d="M24 16v10l7 5M19 6h10M24 6v4"/></svg>`,
+ concediu:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="24" r="9" fill="#ffd23f"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.5 10.5l3.5 3.5M34 34l3.5 3.5M37.5 10.5L34 14M14 34l-3.5 3.5"/></svg>`,
+ echipa:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="17" cy="16" r="6" fill="#fff"/><circle cx="33" cy="18" r="5" fill="#fff"/><path d="M5 41c0-8 5-13 12-13s12 5 12 13z" fill="#a98bff"/><path d="M27 41c1-7 3-11 6-11s9 4 10 11z" fill="#4fd18b"/></svg>`
+};
 
-/* ---- VAT ---- */
-let vMode='add';
-function calcVat(){
-  const a=num('v-amount'), rate=parseFloat($('v-rate').value)/100;
-  let net, vat, gross;
-  if(vMode==='add'){ net=a; vat=r2(a*rate); gross=r2(a+vat); }
-  else { gross=a; net=r2(a/(1+rate)); vat=r2(gross-net); }
-  $('v-vat').textContent=fmt(vat);
-  $('v-lines').innerHTML = line('Valoare fără TVA', fmt(net)) + line(`TVA ${rate*100}%`, fmt(vat), 'neg') + line('Valoare cu TVA', fmt(gross), 'tot');
-}
-function setV(m){ vMode=m; $('v-add').setAttribute('aria-pressed',m==='add'); $('v-extract').setAttribute('aria-pressed',m==='extract');
-  $('v-amount-lbl').textContent = m==='add' ? 'Suma fără TVA (lei)' : 'Prețul cu TVA inclus (lei)'; calcVat(); }
-$('v-add').onclick=()=>setV('add'); $('v-extract').onclick=()=>setV('extract');
-['v-amount','v-rate'].forEach(id=>$(id).addEventListener('input',calcVat));
+/* ===== Câmpuri ===== */
+const num=(id,label,value,u='lei',o={})=>({t:'num',id,label,value,u,...o});
+const sel=(id,label,opts,value,o={})=>({t:'sel',id,label,opts,value,...o});
+const chk=(id,label,value=false,o={})=>({t:'chk',id,label,value,...o});
+const seg=(id,opts,value,o={})=>({t:'seg',id,opts,value,...o});
+const L=(k,n,c='',s='')=>({k,n,c,s});
+const VAT_OPTS=[['20','20% · standard'],['12','12% · cotă redusă'],['8','8% · cotă redusă'],['0','0% · cotă zero']];
 
-/* ---- company income tax ---- */
-function calcProfit(){
-  const reg=$('f-regime').value, rev=num('f-rev'), exp=num('f-exp');
-  $('f-exp-wrap').hidden = reg==='imm';
-  let html='', tax=0, note='';
-  if(reg==='imm'){
-    tax=r2(rev*R.imm);
-    html = line('Venit din activitatea operațională', fmt(rev)) + line('Impozit 4%', '− '+fmt(tax),'neg') + line('Rămâne după impozit', fmt(rev-tax),'tot','înainte de cheltuieli');
-    note='Regimul de 4% e pentru IMM-uri neînregistrate ca plătitori de TVA. Dacă venitul din livrări impozabile depășește 1 200 000 lei în 12 luni, firma devine plătitoare de TVA și trece la regimul general.';
-  } else {
-    const profit=Math.max(0,rev-exp); tax=r2(profit*R.corp);
-    html = line('Venituri', fmt(rev)) + line('Cheltuieli deductibile','− '+fmt(exp),'neg') + line('Profit impozabil', fmt(profit)) + line('Impozit pe venit 12%','− '+fmt(tax),'neg') + line('Profit net', fmt(profit-tax),'tot');
-    note = reg==='ii' ? 'La întreprinderea individuală, titularul plătește separat și contribuțiile CNAS și CNAM în sumă fixă anuală.' : 'Pierderile fiscale se pot reporta în următoarele 4 perioade fiscale. Pentru 2023–2026, firmele pot amâna plata impozitului până la distribuirea dividendelor.';
-    if(rev<exp) note = 'Cheltuielile depășesc veniturile: firma are pierdere fiscală, deci impozitul este 0. ' + note;
-  }
-  $('f-tax').textContent=fmt(tax); $('f-lines').innerHTML=html; $('f-note').textContent=note;
-}
-['f-regime','f-rev','f-exp'].forEach(id=>$(id).addEventListener('input',calcProfit));
+/* ===== Calculatoare ===== */
+const CALCS=[
+/* --- SALARII --- */
+{id:'salariu',g:0,name:'Salariu',desc:'Brut ↔ net + cost angajator',c:'var(--green)',
+ fields:[seg('dir',[['g','Din brut în net'],['n','Din net în brut']],'g'),
+  num('amt',v=>v.dir==='g'?'Salariu brut lunar':'Salariu net dorit',12000),
+  chk('per','Scutire personală (2 475 lei/lună)',true),chk('sp','Scutire pentru soț/soție (1 815 lei/lună)'),
+  num('deps','Persoane întreținute (825 lei/lună fiecare)',0,'pers.')],
+ run(v){const o={personal:v.per,spouse:v.sp,deps:Math.floor(v.deps)};const g=v.dir==='g'?v.amt:netToGross(v.amt,o);const s=salary(g,o);
+  const notes=[];if(s.capped)notes.push(['warn','Venitul anual depășește 360 000 lei, așa că scutirile nu se aplică.']);
+  if(s.gross>0&&s.gross<R.min)notes.push(['warn','Sub salariul minim de 6 300 lei. La normă întreagă, CNAS se calculează cel puțin din salariul minim.']);
+  return {hl:v.dir==='g'?'Salariu net în mână':'Salariu brut necesar',hv:fmt(v.dir==='g'?s.net:s.gross),
+   lines:[L('Salariu brut',fmt(s.gross)),L('CNAM 9%','− '+fmt(s.cnam),'neg','asigurare medicală, angajat'),L('Scutiri aplicate',fmt(s.ex)),L('Venit impozabil',fmt(s.base)),
+    L('Impozit pe venit 12%','− '+fmt(s.ipv),'neg'),L('Salariu net',fmt(s.net),'tot'),L('CNAS 24%','+ '+fmt(s.cnas),'','plătită de angajator, peste brut'),L('Cost total angajator',fmt(s.cost),'tot')],
+   bar:[[s.net,'var(--green)','Net angajat'],[s.cnam+s.ipv,'var(--pink)','Impozit + CNAM'],[s.cnas,'var(--yellow)','CNAS angajator']],notes};}},
 
-/* ---- dividends ---- */
-function calcDiv(){
-  const a=num('d-amount'), t=r2(a*R.div);
-  $('d-net').textContent=fmt(a-t);
-  $('d-lines').innerHTML = line('Dividende brute', fmt(a)) + line('Impozit reținut 6%','− '+fmt(t),'neg') + line('Dividende nete', fmt(a-t),'tot');
-}
-$('d-amount').addEventListener('input',calcDiv);
+{id:'ore',g:0,name:'Ore suplimentare',desc:'Peste program, noapte, sărbători',c:'var(--green)',
+ fields:[num('sal','Salariu brut lunar',12000),num('norm','Ore normă în lună',169,'ore'),
+  num('h150','Ore suplimentare plătite cu 150% (primele 2 ore pe zi)',6,'ore'),num('h200','Ore suplimentare plătite cu 200% (după primele 2 ore)',2,'ore'),
+  num('hs','Ore în zi de odihnă sau sărbătoare, în cadrul normei (+100%)',8,'ore'),num('hn','Ore de noapte, 22:00–06:00 (+50%)',0,'ore'),chk('per','Scutire personală',true)],
+ run(v){const h=v.norm?v.sal/v.norm:0;const a=v.h150*h*1.5,b=v.h200*h*2,c=v.hs*h,d=v.hn*h*.5,extra=a+b+c+d,s=salary(v.sal+extra,{personal:v.per}),s0=salary(v.sal,{personal:v.per});
+  return {hl:'Plată suplimentară (brut)',hv:fmt(extra),hs:'net în plus: '+fmt(s.net-s0.net),
+   lines:[L('Tarif pe oră',fmt(h),'',v.sal?'salariu / ore normă':''),L('Ore la 150%','+ '+fmt(a),'pos'),L('Ore la 200%','+ '+fmt(b),'pos'),L('Zi de odihnă/sărbătoare','+ '+fmt(c),'pos','supliment peste ora deja plătită'),L('Spor de noapte 50%','+ '+fmt(d),'pos'),
+    L('Brut total în lună',fmt(s.gross),'tot'),L('Net total în lună',fmt(s.net),'tot'),L('Cost angajator',fmt(s.cost))],
+   notes:[['','Codul muncii stabilește minimele: 150% pentru primele 2 ore suplimentare, 200% pentru următoarele, cel puțin dublu în zile de odihnă și sărbători, +50% pentru noapte. Orele în zi de odihnă peste normă se plătesc integral dublu. Contractul poate prevedea mai mult.']]};}},
 
-calcSalary(); calcVat(); calcProfit(); calcDiv();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+{id:'concediu',g:0,name:'Concediu de odihnă',desc:'Cât primești pe concediu',c:'var(--green)',
+ fields:[num('inc','Venit total din ultimele 3 luni',36000),num('wd','Zile lucrate în aceste 3 luni',63,'zile'),num('ld','Zile lucrătoare din concediu',20,'zile')],
+ run(v){const avg=v.wd?v.inc/v.wd:0,b=avg*v.ld,cn=b*R.cnam,ip=(b-cn)*R.ipv;
+  return {hl:'Indemnizație de concediu (brut)',hv:fmt(b),hs:'aproximativ '+fmt(b-cn-ip)+' net',
+   lines:[L('Salariu mediu zilnic',fmt(avg),'','venit 3 luni / zile lucrate'),L('Zile de concediu plătite',nr(v.ld)+' zile'),L('Indemnizație brută',fmt(b),'tot'),L('CNAM 9%','− '+fmt(cn),'neg'),L('Impozit pe venit 12%','− '+fmt(ip),'neg','fără scutire, presupunând că e folosită la salariu'),L('Estimare net',fmt(b-cn-ip),'tot')],
+   notes:[['','Concediul anual minim e de 28 de zile calendaristice. Indemnizația se calculează din salariul mediu zilnic al ultimelor 3 luni, după HG nr. 426/2004, înmulțit cu zilele lucrătoare din perioada concediului.']]};}},
+
+{id:'echipa',g:0,name:'Cost echipă',desc:'Mai mulți angajați sau un buget',c:'var(--green)',
+ fields:[seg('m',[['r','Am angajații'],['b','Am un buget']],'r'),
+  num('n1','Post 1 · nr. angajați',2,'pers.',{show:v=>v.m==='r'}),num('s1','Post 1 · salariu brut',10000,'lei',{show:v=>v.m==='r'}),
+  num('n2','Post 2 · nr. angajați',1,'pers.',{show:v=>v.m==='r'}),num('s2','Post 2 · salariu brut',15000,'lei',{show:v=>v.m==='r'}),
+  num('n3','Post 3 · nr. angajați',0,'pers.',{show:v=>v.m==='r'}),num('s3','Post 3 · salariu brut',8000,'lei',{show:v=>v.m==='r'}),
+  num('bud','Buget lunar pentru salarii (cu tot cu CNAS)',60000,'lei',{show:v=>v.m==='b'}),num('sb','Salariu brut pe angajat',10000,'lei',{show:v=>v.m==='b'})],
+ run(v){if(v.m==='b'){const s=salary(v.sb),k=s.cost?Math.floor(v.bud/s.cost):0;
+   return {hl:'Angajați pe care îi poți plăti',hv:k+' pers.',hs:'rămân '+fmt(v.bud-k*s.cost),
+    lines:[L('Cost per angajat',fmt(s.cost),'','brut + CNAS 24%'),L('Net per angajat',fmt(s.net)),L('Cost total pentru '+k+' angajați',fmt(k*s.cost),'tot'),L('Rest din buget',fmt(v.bud-k*s.cost))]};}
+  let G=0,N=0,C=0,T=0,cost=0;const rows=[];[[v.n1,v.s1,'Post 1'],[v.n2,v.s2,'Post 2'],[v.n3,v.s3,'Post 3']].forEach(([n,sg,l])=>{n=Math.floor(n);if(!n)return;const s=salary(sg);G+=n*s.gross;N+=n*s.net;C+=n*s.cnas;T+=n*(s.cnam+s.ipv);cost+=n*s.cost;rows.push([l,n,fmt(s.gross),fmt(s.net),fmt(n*s.cost)])});
+  return {hl:'Cost lunar total',hv:fmt(cost),hs:'pe an: '+fmt(cost*12),
+   lines:[L('Total salarii brute',fmt(G)),L('Total net plătit angajaților',fmt(N)),L('Rețineri (CNAM + impozit)',fmt(T),'neg'),L('CNAS 24% angajator',fmt(C),'neg'),L('Total la buget pe lună',fmt(T+C),'tot')],
+   bar:[[N,'var(--green)','Net angajați'],[T,'var(--pink)','Rețineri'],[C,'var(--yellow)','CNAS']],
+   table:rows.length?{h:['Post','Nr.','Brut','Net','Cost total'],r:rows}:null};}},
+
+/* --- FIRMA --- */
+{id:'tva',g:1,name:'TVA',desc:'Adaugă sau extrage TVA',c:'var(--pink)',
+ fields:[seg('m',[['a','Adaugă TVA'],['e','Extrage din preț']],'a'),num('amt',v=>v.m==='a'?'Suma fără TVA':'Prețul cu TVA inclus',1000),sel('rate','Cota TVA',VAT_OPTS,'20')],
+ run(v){const r=+v.rate/100;let n,t,g;if(v.m==='a'){n=v.amt;t=r2(n*r);g=n+t}else{g=v.amt;n=r2(g/(1+r));t=g-n}
+  return {hl:'TVA',hv:fmt(t),lines:[L('Valoare fără TVA',fmt(n)),L('TVA '+v.rate+'%',fmt(t),'neg'),L('Valoare cu TVA',fmt(g),'tot')],
+   notes:[['','Cota redusă depinde de categoria exactă a mărfii sau serviciului (art. 96 din Codul fiscal). Înregistrarea ca plătitor de TVA e obligatorie când livrările impozabile depășesc 1 200 000 lei în 12 luni.']]};}},
+
+{id:'firma',g:1,name:'Impozit firmă',desc:'Regim general, IMM sau II',c:'var(--pink)',
+ fields:[sel('reg','Regim fiscal',[['g','Regim general · 12% din profit'],['i','IMM neplătitor de TVA · 4% din venit'],['ii','Întreprindere individuală · 12% din profit']],'g'),
+  num('rev','Venituri anuale',800000),num('exp','Cheltuieli deductibile anuale',550000,'lei',{show:v=>v.reg!=='i'})],
+ run(v){if(v.reg==='i'){const t=v.rev*R.imm;return {hl:'Impozit pe venit de plată',hv:fmt(t),lines:[L('Venit din activitatea operațională',fmt(v.rev)),L('Impozit 4%','− '+fmt(t),'neg'),L('Rămâne după impozit',fmt(v.rev-t),'tot','înainte de cheltuieli')],
+   notes:[['','Regimul de 4% e pentru IMM-urile neînregistrate ca plătitori de TVA.']]};}
+  const p=Math.max(0,v.rev-v.exp),t=p*R.corp;const notes=[];if(v.rev<v.exp)notes.push(['warn','Cheltuielile depășesc veniturile: e pierdere fiscală, deci impozitul e 0. Pierderea se poate reporta în următorii 4 ani.']);
+  notes.push(['',v.reg==='ii'?'La întreprinderea individuală, titularul plătește separat CNAS și CNAM în sumă fixă anuală.':'Pentru 2023–2026, firmele pot amâna plata impozitului până la distribuirea dividendelor.']);
+  return {hl:'Impozit pe venit de plată',hv:fmt(t),lines:[L('Venituri',fmt(v.rev)),L('Cheltuieli deductibile','− '+fmt(v.exp),'neg'),L('Profit impozabil',fmt(p)),L('Impozit 12%','− '+fmt(t),'neg'),L('Profit net',fmt(p-t),'tot')],notes};}},
+
+{id:'dividende',g:1,name:'Dividende',desc:'Impozit 6% la sursă',c:'var(--pink)',
+ fields:[num('amt','Dividende brute',100000)],
+ run(v){const t=v.amt*R.div;return {hl:'Primești în mână',hv:fmt(v.amt-t),lines:[L('Dividende brute',fmt(v.amt)),L('Impozit reținut 6%','− '+fmt(t),'neg'),L('Dividende nete',fmt(v.amt-t),'tot')],
+  notes:[['','Firma reține 6% la plată și îl transferă la buget până la data de 25 a lunii următoare.']]};}},
+
+{id:'pret',g:1,name:'Preț de vânzare',desc:'Cost + adaos + TVA',c:'var(--pink)',
+ fields:[seg('m',[['a','Știu adaosul'],['f','Știu prețul final']],'a'),num('cost','Cost de achiziție (fără TVA)',100),
+  num('ad','Adaos comercial',30,'%',{show:v=>v.m==='a'}),num('fin','Preț final dorit (cu TVA)',150,'lei',{show:v=>v.m==='f'}),sel('rate','Cota TVA',VAT_OPTS,'20')],
+ run(v){const r=+v.rate/100;const pn=v.m==='a'?v.cost*(1+v.ad/100):v.fin/(1+r);const t=pn*r,pf=pn+t,pr=pn-v.cost;const notes=[];if(pr<0)notes.push(['warn','Prețul e sub cost: vinzi în pierdere.']);
+  return {hl:'Preț final pentru client',hv:fmt(pf),hs:'profit pe bucată: '+fmt(pr),
+   lines:[L('Cost',fmt(v.cost)),L('Adaos comercial',pct(v.cost?pr/v.cost:0),'','profit / cost'),L('Marjă',pct(pn?pr/pn:0),'','profit / preț fără TVA'),L('Preț fără TVA',fmt(pn)),L('TVA '+v.rate+'%','+ '+fmt(t)),L('Preț final',fmt(pf),'tot')],
+   bar:[[v.cost,'var(--blue)','Cost'],[Math.max(0,pr),'var(--green)','Profit'],[t,'var(--pink)','TVA']],notes};}},
+
+{id:'prag',g:1,name:'Prag de rentabilitate',desc:'Câte vânzări ca să nu pierzi',c:'var(--pink)',
+ fields:[num('fix','Costuri fixe pe lună (chirie, salarii etc.)',30000),num('p','Preț de vânzare pe bucată (fără TVA)',150),num('vc','Cost variabil pe bucată',90),num('tp','Profit dorit pe lună',0)],
+ run(v){const m=v.p-v.vc;if(m<=0)return {hl:'Prag de rentabilitate',hv:'imposibil',lines:[L('Marjă pe bucată',fmt(m),'neg')],notes:[['warn','Prețul trebuie să fie mai mare decât costul variabil, altfel fiecare vânzare adaugă pierdere.']]};
+  const u=Math.ceil((v.fix+v.tp)/m),u0=Math.ceil(v.fix/m);
+  return {hl:v.tp>0?'Bucăți de vândut pentru profitul dorit':'Bucăți de vândut pe lună',hv:nr(u)+' buc.',hs:'≈ '+nr(Math.ceil(u/26))+' pe zi (26 zile)',
+   lines:[L('Marjă de contribuție pe bucată',fmt(m),'','preț − cost variabil'),L('Marjă de contribuție',pct(m/v.p)),L('Prag fără profit',nr(u0)+' buc.'),L('Vânzări la prag',fmt(u0*v.p)),L('Vânzări pentru ținta ta',fmt(u*v.p),'tot')]};}},
+
+{id:'amortizare',g:1,name:'Amortizare',desc:'Mijloace fixe pe ani',c:'var(--pink)',
+ fields:[seg('m',[['l','Liniară'],['d','Sold degresiv']],'l'),num('val','Valoarea de intrare',60000),num('res','Valoarea reziduală',5000),num('ani','Durata de utilizare',5,'ani')],
+ run(v){const n=Math.max(1,Math.floor(v.ani)),base=Math.max(0,v.val-v.res);let book=v.val;const rows=[];
+  let d1=0;for(let y=1;y<=n;y++){let d;if(v.m==='l')d=base/n;else{const lin=(book-v.res)/(n-y+1);d=y===n?book-v.res:Math.min(Math.max(book*2/n,lin),book-v.res)}d=Math.max(0,d);if(y===1)d1=d;book-=d;rows.push(['Anul '+y,fmt(d),fmt(book)])}
+  return {hl:v.m==='l'?'Amortizare anuală':'Amortizare în primul an',hv:fmt(d1),hs:'lunar în anul 1: '+fmt(d1/12),
+   lines:[L('Valoare amortizabilă',fmt(base),'','intrare − reziduală'),L('Rata anuală',v.m==='l'?pct(1/n):pct(2/n)+' din valoarea rămasă')],
+   table:{h:['An','Amortizare','Valoare rămasă'],r:rows},notes:[['','Metoda degresivă trece automat la liniară când aceasta dă o sumă mai mare. Pentru scopuri fiscale, verifică și categoriile de proprietate din Regulamentul privind evidența și calcularea amortizării.']]};}},
+
+/* --- BANI & CREDITE --- */
+{id:'credit',g:2,name:'Credit',desc:'Rată, dobândă, DAE',c:'var(--blue)',
+ fields:[seg('t',[['a','Rate egale'],['d','Rate descrescătoare']],'a'),num('P','Suma creditului',100000),num('r','Dobânda anuală',12,'%'),num('n','Termen',36,'luni'),
+  num('com','Comision de acordare (o dată)',1,'%'),num('fee','Comision lunar de administrare',0)],
+ run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12;let bal=v.P;const A=annuity(v.P,r,n),rows=[],flows=[v.P*(1-v.com/100)];let ti=0,first=0;
+  for(let k=1;k<=n;k++){const i=bal*r,pr=v.t==='a'?A-i:v.P/n,pay=pr+i;bal=Math.max(0,bal-pr);ti+=i;if(k===1)first=pay;flows.push(-(pay+v.fee));rows.push([k,fmt(pay+v.fee),fmt(pr),fmt(i),fmt(bal)])}
+  const com=v.P*v.com/100,fees=v.fee*n,dae=Math.pow(1+irr(flows),12)-1,tot=v.P+ti+com+fees;
+  return {hl:v.t==='a'?'Rata lunară':'Prima rată (cea mai mare)',hv:fmt(first+v.fee),hs:v.t==='d'?'ultima rată: '+rows[n-1][1]:'',
+   lines:[L('Total dobândă',fmt(ti),'neg'),L('Comisioane',fmt(com+fees),'neg'),L('Total de rambursat',fmt(tot),'tot'),L('Plătești în plus',fmt(tot-v.P),'neg'),L('DAE (dobânda anuală efectivă)',pct(dae),'tot','costul real, cu tot cu comisioane')],
+   bar:[[v.P,'var(--blue)','Suma împrumutată'],[ti,'var(--pink)','Dobândă'],[com+fees,'var(--yellow)','Comisioane']],
+   table:{h:['Luna','Rata','Credit','Dobândă','Sold rămas'],r:rows}};}},
+
+{id:'depozit',g:2,name:'Depozit bancar',desc:'Cât strângi cu dobândă',c:'var(--blue)',
+ fields:[num('S','Suma depusă',50000),num('r','Dobânda anuală',6,'%'),num('n','Termen',12,'luni'),sel('cap','Dobânda',[['c','Capitalizată lunar'],['s','Plătită la final (simplă)']],'c'),
+  num('add','Completare lunară',0),num('tax','Impozit pe dobândă',R.depTax,'%')],
+ run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,t=v.tax/100;let bal=v.S,dep=v.S,gi=0,tx=0,acc=0;const rows=[];
+  for(let m=1;m<=n;m++){if(m>1&&v.add){bal+=v.add;dep+=v.add}
+   if(v.cap==='c'){const i=bal*r,x=i*t;gi+=i;tx+=x;bal+=i-x}else{const i=bal*r;gi+=i;acc+=i}
+   rows.push([m,fmt(dep),fmt(gi),fmt(v.cap==='c'?bal:bal+acc*(1-t))])}
+  if(v.cap!=='c'){tx=acc*t;bal+=acc-tx}
+  return {hl:'Suma la final',hv:fmt(bal),hs:'câștig net: '+fmt(gi-tx),
+   lines:[L('Total depus',fmt(dep)),L('Dobândă brută','+ '+fmt(gi),'pos'),L('Impozit '+nr(v.tax)+'%','− '+fmt(tx),'neg','reținut de bancă'),L('Dobândă netă','+ '+fmt(gi-tx),'pos'),L('Suma finală',fmt(bal),'tot')],
+   bar:[[dep,'var(--blue)','Banii tăi'],[gi-tx,'var(--green)','Dobândă netă'],[tx,'var(--pink)','Impozit']],
+   table:{h:['Luna','Depus','Dobândă brută','Sold'],r:rows},notes:[['','În 2026, dobânzile plătite persoanelor fizice se impozitează cu 6% la sursă. Pentru 2027 e propusă cota de 7%.']]};}},
+
+{id:'vms',g:2,name:'Titluri de stat',desc:'Bonuri și obligațiuni de stat',c:'var(--blue)',
+ fields:[seg('t',[['b','Bonuri de trezorerie'],['o','Obligațiuni de stat']],'b'),
+  num('N','Valoarea nominală totală',10000),num('y','Randament anual',7,'%',{show:v=>v.t==='b'}),sel('d','Termen',[['91','91 de zile'],['182','182 de zile'],['364','364 de zile']],'182',{show:v=>v.t==='b'}),
+  num('c','Rata cuponului',8,'%',{show:v=>v.t==='o'}),sel('yr','Termen',[['2','2 ani'],['3','3 ani'],['5','5 ani']],'3',{show:v=>v.t==='o'}),sel('f','Plata cuponului',[['2','La 6 luni'],['1','Anual']],'2',{show:v=>v.t==='o'}),
+  num('tax','Impozit pe venit',0,'%'),num('dr','Dobânda la depozit, pentru comparație',6,'%')],
+ run(v){const t=v.tax/100;if(v.t==='b'){const d=+v.d,price=v.N/(1+v.y/100*d/365),g=v.N-price,net=g*(1-t),dep=price*v.dr/100*d/365*(1-R.depTax/100);
+   return {hl:'Câștig net',hv:fmt(net),hs:'plătești '+fmt(price)+', primești '+fmt(v.N),
+    lines:[L('Preț de cumpărare (cu discount)',fmt(price)),L('Valoare la scadență',fmt(v.N)),L('Câștig brut','+ '+fmt(g),'pos'),L('Impozit','− '+fmt(g*t),'neg'),L('Câștig net','+ '+fmt(net),'tot'),L('Același ban la depozit, după impozit','+ '+fmt(dep),net>=dep?'':'pos',(net>=dep?'titlurile câștigă cu ':'depozitul câștigă cu ')+fmt(Math.abs(net-dep)))],
+    notes:[['','Bonurile de trezorerie se cumpără sub valoarea nominală și primești valoarea întreagă la scadență. Câmpul de impozit e editabil: verifică regimul fiscal actual al venitului din titluri de stat.']]};}
+  const yr=+v.yr,f=+v.f,per=v.N*v.c/100/f,cnt=yr*f,g=per*cnt,net=g*(1-t),dep=v.N*(Math.pow(1+v.dr/100/12,yr*12)-1)*(1-R.depTax/100);const rows=[];for(let k=1;k<=cnt;k++)rows.push([k,(k/f).toLocaleString('ro-MD')+' ani',fmt(per*(1-t))]);
+  return {hl:'Total cupoane nete',hv:fmt(net),hs:'+ îți primești înapoi '+fmt(v.N),
+   lines:[L('Plată cupon',fmt(per),'',f===2?'la fiecare 6 luni':'o dată pe an'),L('Număr de plăți',nr(cnt)),L('Cupoane brute','+ '+fmt(g),'pos'),L('Impozit','− '+fmt(g*t),'neg'),L('Total încasat la final',fmt(v.N+net),'tot'),L('Depozit capitalizat, după impozit','+ '+fmt(dep),'',(net>=dep?'obligațiunile câștigă cu ':'depozitul câștigă cu ')+fmt(Math.abs(net-dep)))],
+   table:{h:['Plata','Când','Cupon net'],r:rows},notes:[['','Câmpul de impozit e editabil: verifică regimul fiscal actual al venitului din titluri de stat.']]};}},
+
+{id:'inflatie',g:2,name:'Inflație',desc:'Cât valorează banii în timp',c:'var(--blue)',
+ fields:[num('S','Suma de azi',10000),num('i','Inflația anuală estimată',5,'%'),num('n','Peste câți ani',5,'ani')],
+ run(v){const n=Math.max(1,Math.floor(v.n)),q=1+v.i/100,real=v.S/Math.pow(q,n),need=v.S*Math.pow(q,n);const rows=[];for(let y=1;y<=n;y++)rows.push(['Anul '+y,fmt(v.S/Math.pow(q,y)),fmt(v.S*Math.pow(q,y))]);
+  return {hl:'Puterea de cumpărare peste '+n+' ani',hv:fmt(real),hs:'pierzi '+pct(1-real/v.S)+' din valoare',
+   lines:[L('Suma de azi',fmt(v.S)),L('Valoare reală peste '+n+' ani',fmt(real),'neg','dacă banii stau „la saltea”'),L('Ca să cumperi la fel atunci, îți trebuie',fmt(need),'tot')],
+   table:{h:['An','Valoare reală','Necesar nominal'],r:rows},notes:[['','Ca să nu pierzi bani, randamentul după impozit al economiilor (depozit, titluri de stat) trebuie să fie mai mare decât inflația.']]};}},
+
+{id:'leasing',g:2,name:'Leasing auto',desc:'Avans, rată și cost total',c:'var(--blue)',
+ fields:[num('pr','Prețul mașinii',300000),num('av','Avans',20,'%'),num('n','Termen',48,'luni'),num('r','Dobânda anuală',10,'%'),num('com','Comision de acordare',1,'%'),num('rv','Valoare reziduală (plătită la final)',10,'%')],
+ run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,adv=v.pr*v.av/100,F=v.pr-adv,B=v.pr*v.rv/100,com=F*v.com/100;
+  const pay=r?(F-B/Math.pow(1+r,n))*r/(1-Math.pow(1+r,-n)):(F-B)/n,tot=adv+pay*n+B+com;
+  return {hl:'Rata lunară',hv:fmt(pay),hs:'avans: '+fmt(adv),
+   lines:[L('Suma finanțată',fmt(F)),L('Avans',fmt(adv)),L('Rate lunare ('+n+')',fmt(pay*n)),L('Valoare reziduală la final',fmt(B)),L('Comision',fmt(com)),L('Cost total',fmt(tot),'tot'),L('Plătești peste prețul mașinii',fmt(tot-v.pr),'neg')],
+   bar:[[v.pr,'var(--blue)','Prețul mașinii'],[tot-v.pr-com,'var(--pink)','Dobândă'],[com,'var(--yellow)','Comision']],
+   notes:[['','Mai adaugă asigurarea CASCO și RCA, care de obicei sunt obligatorii în leasing și nu sunt incluse aici.']]};}}
+];
+const GROUPS=['Salarii & angajați','Firma ta','Bani & credite'];
+const TIPS=['Scutirea personală în 2026 e <b>29 700 lei pe an</b>, adică 2 475 lei pe lună.','Salariul minim din 2026 e <b>6 300 lei</b> pe lună.','DAE arată <b>costul real</b> al unui credit, cu tot cu comisioanele.','Dividendele se impozitează cu doar <b>6%</b>.','Dobânzile la depozite se impozitează cu <b>6%</b> la sursă.','Prima oră peste program se plătește cu cel puțin <b>150%</b>.','Firma plătește <b>CNAS 24%</b> peste salariul brut.','Un IMM fără TVA poate plăti doar <b>4% din venit</b>.'];
+
+/* ===== Randare ===== */
+const $=id=>document.getElementById(id);
+const store={};
+let tip=Math.floor(Math.random()*TIPS.length);
+function home(){
+  document.title='Calculator Fiscal Moldova';
+  let h=`<div class="fade" style="display:flex;flex-direction:column;gap:22px"><div class="bubble" id="tip"><button id="next" aria-label="Alt sfat">alt sfat ↻</button>${TIPS[tip]}</div>`;
+  GROUPS.forEach((g,gi)=>{h+=`<section class="group"><h2><span>${g}</span></h2><div class="tiles">`;
+    CALCS.filter(c=>c.g===gi).forEach(c=>{h+=`<a class="tile" href="#${c.id}" style="--c:${c.c}"><span class="ic">${IC[c.id]}</span><b>${c.name}</b><small>${c.desc}</small></a>`});h+='</div></section>'});
+  $('view').innerHTML=h+'</div>';
+  $('next').onclick=()=>{tip=(tip+1)%TIPS.length;$('tip').lastChild.remove();$('tip').insertAdjacentHTML('beforeend',TIPS[tip])};
+}
+function fieldHTML(f,c){const lab=typeof f.label==='function'?'':f.label;
+  if(f.t==='num')return `<div class="field" data-f="${f.id}"><label for="f-${f.id}">${lab}</label><div class="inp"><input type="number" id="f-${f.id}" inputmode="decimal" min="0" step="any" value="${f.value}"><span class="u">${f.u}</span></div></div>`;
+  if(f.t==='sel')return `<div class="field" data-f="${f.id}"><label for="f-${f.id}">${lab}</label><div class="inp"><select id="f-${f.id}">${f.opts.map(([v,l])=>`<option value="${v}"${v==f.value?' selected':''}>${l}</option>`).join('')}</select></div></div>`;
+  if(f.t==='chk')return `<div class="field" data-f="${f.id}"><label class="check" style="color:var(--fg)"><input type="checkbox" id="f-${f.id}"${f.value?' checked':''}> ${lab}</label></div>`;
+  if(f.t==='seg')return `<div class="field" data-f="${f.id}"><div class="seg" role="group" id="f-${f.id}">${f.opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===f.value}">${l}</button>`).join('')}</div></div>`;
+}
+function readVals(c){const v={};c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el)return;
+  if(f.t==='num')v[f.id]=Math.max(0,parseFloat(el.value)||0);else if(f.t==='sel')v[f.id]=el.value;else if(f.t==='chk')v[f.id]=el.checked;else v[f.id]=el.querySelector('[aria-pressed="true"]').dataset.v});return v}
+function open(c){
+  document.title=c.name+' · Calc Fiscal';
+  const saved=store[c.id];
+  $('view').innerHTML=`<div class="fade" style="--c:${c.c};display:flex;flex-direction:column;gap:16px">
+    <div class="bar-top"><a class="back" href="#">← Toate</a><div class="ctitle"><span class="ic">${IC[c.id]}</span><div><h2>${c.name}</h2><p>${c.desc}</p></div></div></div>
+    <div class="panel"><div class="card" id="in">${c.fields.map(f=>fieldHTML(f,c)).join('')}</div><div class="card" id="out"></div></div></div>`;
+  if(saved)c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el||!(f.id in saved))return;const x=saved[f.id];
+    if(f.t==='num'||f.t==='sel')el.value=x;else if(f.t==='chk')el.checked=x;else el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===x))});
+  const go=()=>compute(c);
+  $('in').addEventListener('input',go);$('in').addEventListener('change',go);
+  $('in').querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));go()}));
+  go();window.scrollTo(0,0);
+}
+function compute(c){
+  const v=readVals(c);store[c.id]=v;
+  c.fields.forEach(f=>{const w=document.querySelector(`[data-f="${f.id}"]`);if(f.show)w.hidden=!f.show(v);if(typeof f.label==='function')w.querySelector('label').textContent=f.label(v)});
+  const o=c.run(v);let h=`<div class="hero"><div class="l">${o.hl}</div><div class="v">${o.hv}</div>${o.hs?`<div class="s">${o.hs}</div>`:''}</div>`;
+  h+=`<div class="lines">${o.lines.map(l=>`<div class="line ${l.c}"><span class="k">${l.k}${l.s?`<small>${l.s}</small>`:''}</span><span class="n">${l.n}</span></div>`).join('')}</div>`;
+  if(o.bar){const tot=o.bar.reduce((s,b)=>s+Math.max(0,b[0]),0)||1;h+=`<div class="stack" aria-hidden="true">${o.bar.filter(b=>b[0]>0).map(b=>`<i style="width:${b[0]/tot*100}%;background:${b[1]}"></i>`).join('')}</div><div class="legend">${o.bar.map(b=>`<span><b style="background:${b[1]}"></b>${b[2]}</span>`).join('')}</div>`}
+  (o.notes||[]).forEach(([k,t])=>h+=`<div class="note ${k}">${t}</div>`);
+  if(o.table)h+=`<div class="tbl"><table><thead><tr>${o.table.h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.table.r.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('out').innerHTML=h;
+}
+function route(){const id=location.hash.slice(1),c=CALCS.find(x=>x.id===id);c?open(c):home()}
+window.addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
+</body>
 </html>
