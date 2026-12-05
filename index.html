@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* Layout: app shell — sticky cartoon header, home = grouped sticker tiles, calculator = inputs card + results card. */
+/* Layout: app shell — cartoon header with language switch, home = favorites + recent + grouped sticker tiles, calculator = inputs + results, plus calendar and quiz views. */
 :root{
   --bg:#dcefff; --dot:#c4e2ff; --surface:#ffffff; --surface2:#f3f8ff;
   --fg:#1c1640; --muted:#5a5680; --ink:#1c1640; --on:#1c1640; --line:#e3e6f5;
@@ -41,44 +41,58 @@ body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 2px,
   padding-left:max(14px, env(safe-area-inset-left,0px));padding-right:max(14px, env(safe-area-inset-right,0px));padding-block:12px 40px}
 .app{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 button{font:inherit;color:inherit}
+a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-/* header */
-.top{display:flex;align-items:center;gap:14px;background:var(--yellow);color:var(--on);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:12px 16px}
-.mascot{width:74px;height:74px;flex:none}
+.top{display:flex;align-items:center;gap:14px;background:var(--yellow);color:var(--on);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:12px 16px;flex-wrap:wrap}
+.top .brand{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-decoration:none;color:var(--on)}
+.mascot{width:70px;height:70px;flex:none}
 @media (prefers-reduced-motion:no-preference){.mascot{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}}
-.top h1{font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,5vw,2.1rem);line-height:1.05;margin:0}
-.top p{margin:4px 0 0;font-weight:700;font-size:.92rem}
-.badge{display:inline-block;background:var(--surface);color:var(--fg);border:2.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-family:var(--display);font-size:.8rem;transform:rotate(-3deg);margin-left:6px;vertical-align:middle}
+.top h1{font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,5vw,2rem);line-height:1.05;margin:0}
+.top p{margin:4px 0 0;font-weight:700;font-size:.9rem}
+.badge{display:inline-block;background:#fff;color:var(--on);border:2.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-family:var(--display);font-size:.8rem;transform:rotate(-3deg);margin-left:6px;vertical-align:middle}
+.lang{display:flex;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px;gap:3px}
+.lang button{border:0;background:transparent;border-radius:999px;padding:4px 11px;font-family:var(--display);font-weight:600;cursor:pointer;color:var(--on)}
+.lang button[aria-pressed="true"]{background:var(--on);color:#fff}
+
 .bubble{position:relative;background:var(--surface);color:var(--fg);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:.95rem}
 .bubble::before{content:"";position:absolute;left:34px;top:-12px;width:18px;height:18px;background:var(--surface);border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
 .bubble b{font-family:var(--display);color:var(--accent);font-weight:600}
 .bubble button{float:right;background:none;border:0;cursor:pointer;font-family:var(--display);color:var(--accent);font-weight:600;padding:0 0 0 10px}
 
-/* home */
 .group{display:flex;flex-direction:column;gap:12px}
-.group h2{font-family:var(--display);font-weight:600;font-size:1.25rem;margin:4px 0 0;display:flex;align-items:center;gap:10px}
-.group h2 span{background:var(--surface);border:2.5px solid var(--ink);border-radius:999px;padding:0 12px;box-shadow:3px 3px 0 var(--ink)}
+.group h2{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:4px 0 0}
+.group h2 span{display:inline-block;background:var(--surface);border:2.5px solid var(--ink);border-radius:999px;padding:0 12px;box-shadow:3px 3px 0 var(--ink)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media (max-width:820px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:12px;cursor:pointer;text-decoration:none;min-width:0;transition:transform .12s, box-shadow .12s}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:12px;cursor:pointer;text-decoration:none;min-width:0;transition:transform .12s, box-shadow .12s}
 .tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
-.tile .ic{width:54px;height:54px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center}
-.tile .ic svg{width:40px;height:40px}
-.tile b{font-family:var(--display);font-weight:600;font-size:1.08rem;line-height:1.15}
-.tile small{font-size:.8rem;font-weight:700;opacity:.78;line-height:1.3}
+.tile .ic{width:52px;height:52px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center}
+.tile .ic svg{width:38px;height:38px}
+.tile b{font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.15}
+.tile small{font-size:.8rem;font-weight:700;opacity:.8;line-height:1.3}
+.tile .star{position:absolute;top:10px;right:12px;font-size:1.1rem;line-height:1}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:2px 6px 8px 2px}
+.chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--surface);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:6px 12px 6px 6px;text-decoration:none;color:var(--fg);max-width:260px}
+.chip .ic{width:34px;height:34px;flex:none;background:var(--c);border:2.5px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.chip .ic svg{width:24px;height:24px}
+.chip span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.chip b{font-family:var(--display);font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{font-size:.76rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* calculator view */
 .bar-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.back{text-decoration:none;color:var(--fg);background:var(--surface);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-family:var(--display);font-weight:600;cursor:pointer}
-.back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.ctitle{display:flex;align-items:center;gap:12px;min-width:0}
-.ctitle .ic{width:52px;height:52px;flex:none;background:var(--c);border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
-.ctitle .ic svg{width:38px;height:38px}
-.ctitle h2{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,4.5vw,1.8rem);margin:0;line-height:1.1}
+.back,.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-family:var(--display);font-weight:600;cursor:pointer}
+.back:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pri{background:var(--c,var(--yellow));color:var(--on)}
+.ctitle{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.ctitle .ic{width:50px;height:50px;flex:none;background:var(--c);border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.ctitle .ic svg{width:36px;height:36px}
+.ctitle h2{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,4.5vw,1.75rem);margin:0;line-height:1.1}
 .ctitle p{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:.9rem}
+.fav{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--surface);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:1.3rem;line-height:1}
+.fav[aria-pressed="true"]{background:var(--yellow)}
 .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
 @media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -86,29 +100,30 @@ button{font:inherit;color:inherit}
 .field[hidden]{display:none!important}
 .field label{font-weight:800;font-size:.86rem;color:var(--muted)}
 .inp{display:flex;align-items:stretch;border:3px solid var(--ink);border-radius:14px;background:var(--surface2);overflow:hidden}
-.inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-family:var(--display);font-weight:600;font-size:1.15rem;padding:9px 12px;outline:none}
-.inp select{font-family:var(--body);font-weight:700;font-size:.98rem}
+.inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-family:var(--display);font-weight:600;font-size:1.12rem;padding:9px 12px;outline:none}
+.inp select{font-family:var(--body);font-weight:700;font-size:.96rem}
 .inp:focus-within{box-shadow:0 0 0 3px var(--accent)}
-.inp .u{display:grid;place-items:center;padding:0 12px;background:var(--c);color:var(--on);border-left:3px solid var(--ink);font-weight:800;font-size:.85rem}
+.inp .u{display:grid;place-items:center;padding:0 12px;background:var(--c);color:var(--on);border-left:3px solid var(--ink);font-weight:800;font-size:.85rem;white-space:nowrap}
 .seg{display:flex;gap:6px;background:var(--surface2);border:3px solid var(--ink);border-radius:999px;padding:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:7px 8px;font-weight:800;font-size:.86rem;cursor:pointer;color:var(--muted)}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:7px 8px;font-weight:800;font-size:.85rem;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--c);color:var(--on);box-shadow:inset 0 0 0 2.5px var(--ink)}
-.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;cursor:pointer}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;cursor:pointer;color:var(--fg)}
 .check input{appearance:none;width:26px;height:26px;flex:none;border:3px solid var(--ink);border-radius:8px;background:var(--surface2);display:grid;place-items:center;cursor:pointer;margin:0}
 .check input:checked{background:var(--c)}
 .check input:checked::after{content:"";width:6px;height:11px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.sub{font-family:var(--display);font-weight:600;font-size:1rem;margin:4px 0 -4px;color:var(--fg)}
 .hero{background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;transform:rotate(-1deg);box-shadow:4px 4px 0 var(--ink)}
 .hero .l{font-weight:800;font-size:.85rem}
-.hero .v{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,6.5vw,2.5rem);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.hero .s{font-weight:700;font-size:.85rem;opacity:.85}
+.hero .v{font-family:var(--display);font-weight:700;font-size:clamp(1.75rem,6.5vw,2.45rem);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .s{font-weight:700;font-size:.85rem;opacity:.88}
 .lines{display:flex;flex-direction:column}
-.line{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:2px dashed var(--line);font-size:.96rem}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:2px dashed var(--line);font-size:.95rem}
 .line:last-child{border-bottom:0}
-.line .k{color:var(--muted);font-weight:700}
+.line .k{color:var(--muted);font-weight:700;min-width:0}
 .line .k small{display:block;font-size:.78rem;font-weight:600}
 .line .n{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .line.neg .n{color:var(--minus)} .line.pos .n{color:var(--plus)}
-.line.tot .k{color:var(--fg);font-weight:800} .line.tot .n{font-weight:700;font-size:1.06rem}
+.line.tot .k{color:var(--fg);font-weight:800} .line.tot .n{font-weight:700;font-size:1.05rem}
 .stack{display:flex;height:22px;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--surface2)}
 .stack i{display:block;height:100%;border-right:2px solid var(--ink)}
 .stack i:last-child{border-right:0}
@@ -116,72 +131,111 @@ button{font:inherit;color:inherit}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend b{width:13px;height:13px;border-radius:4px;border:2px solid var(--ink);display:inline-block}
 .note{background:var(--surface2);border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;font-size:.88rem;font-weight:600}
-.note[hidden]{display:none!important}
 .note.warn{border-style:solid;background:var(--pink);color:var(--on)}
+.note.ok{border-style:solid;background:var(--green);color:var(--on)}
 .tbl{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;max-height:340px;overflow-y:auto}
 table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
 th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 th{position:sticky;top:0;background:var(--c);color:var(--on);font-family:var(--display);font-weight:600;border-bottom:3px solid var(--ink)}
-.empt{color:var(--muted);font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.toast{font-weight:800;font-size:.85rem;color:var(--plus);align-self:center}
+details.learn{background:var(--surface);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink);padding:14px 18px}
+details.learn summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:1.05rem;list-style:none;display:flex;align-items:center;gap:10px}
+details.learn summary::-webkit-details-marker{display:none}
+details.learn summary::before{content:"?";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--on);border:2.5px solid var(--ink);font-weight:700;flex:none}
+details.learn[open] summary{margin-bottom:8px}
+details.learn ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-weight:600;max-width:72ch}
+details.learn p{margin:8px 0 0;color:var(--muted);font-weight:700;font-size:.88rem}
+
+.cal{display:flex;flex-direction:column;gap:12px}
+.ev{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px}
+.ev .d{flex:none;width:62px;text-align:center;background:var(--c);color:var(--on);border:3px solid var(--ink);border-radius:14px;padding:4px 0;line-height:1.1}
+.ev .d b{display:block;font-family:var(--display);font-size:1.5rem}
+.ev .d small{font-weight:800;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.ev h3{margin:0;font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.25}
+.ev p{margin:3px 0 0;color:var(--muted);font-weight:600;font-size:.86rem}
+.ev .soon{display:inline-block;margin-top:6px;background:var(--pink);color:var(--on);border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-size:.75rem;font-weight:800}
+.ev .who{display:inline-block;margin-top:6px;margin-right:6px;background:var(--surface2);border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-size:.75rem;font-weight:800;color:var(--fg)}
+.mhead{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:8px 0 -2px}
+
+.q{display:flex;flex-direction:column;gap:12px}
+.q h3{font-family:var(--display);font-weight:600;font-size:1.25rem;margin:0;line-height:1.3;text-wrap:balance}
+.opt{display:block;width:100%;text-align:left;background:var(--surface2);border:3px solid var(--ink);border-radius:14px;padding:11px 14px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green);color:var(--on)}
+.opt.wrong{background:var(--pink);color:var(--on)}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:10px;border-radius:99px;border:2px solid var(--ink);background:var(--surface2)}
+.prog i.r{background:var(--green)} .prog i.w{background:var(--pink)} .prog i.c{background:var(--yellow)}
 footer{font-size:.82rem;color:var(--muted);font-weight:600;max-width:80ch}
 footer a{color:var(--accent)}
-.fade{animation:none}
+@media (max-width:480px){.top{gap:10px;padding:10px 12px}.mascot{width:52px;height:52px}.top .brand{gap:10px}.top h1{font-size:1.3rem;white-space:nowrap}.top p{font-size:.78rem;line-height:1.25}.lang button{padding:3px 9px}}
 @media (prefers-reduced-motion:no-preference){.fade{animation:pop .22s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.6}}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
-      <ellipse cx="60" cy="112" rx="30" ry="5" fill="var(--ink)" opacity=".18"/>
-      <path d="M22 66c-10 2-12 12-6 16M98 66c10 2 12 12 6 16" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="60" cy="58" r="46" fill="#ffd23f" stroke="var(--ink)" stroke-width="5"/>
-      <circle cx="60" cy="58" r="35" fill="#ffe27a" stroke="#e0a800" stroke-width="3" stroke-dasharray="5 6"/>
-      <ellipse cx="46" cy="52" rx="7" ry="9" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
-      <ellipse cx="74" cy="52" rx="7" ry="9" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
-      <circle cx="48" cy="54" r="3.6" fill="var(--ink)"/><circle cx="76" cy="54" r="3.6" fill="var(--ink)"/>
-      <circle cx="37" cy="69" r="5" fill="#ff8fb1"/><circle cx="83" cy="69" r="5" fill="#ff8fb1"/>
-      <path d="M48 71c6 8 18 8 24 0" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-      <text x="60" y="32" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="var(--ink)">LEI</text>
-    </svg>
-    <div>
-      <h1>Calc Fiscal <span class="badge">2026</span></h1>
-      <p>15 calculatoare de bani pentru Moldova</p>
+    <a class="brand" href="#">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <ellipse cx="60" cy="112" rx="30" ry="5" fill="#1c1640" opacity=".18"/>
+        <path d="M22 66c-10 2-12 12-6 16M98 66c10 2 12 12 6 16" fill="none" stroke="#1c1640" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="58" r="46" fill="#ffd23f" stroke="#1c1640" stroke-width="5"/>
+        <circle cx="60" cy="58" r="35" fill="#ffe27a" stroke="#e0a800" stroke-width="3" stroke-dasharray="5 6"/>
+        <ellipse cx="46" cy="52" rx="7" ry="9" fill="#fff" stroke="#1c1640" stroke-width="3.5"/>
+        <ellipse cx="74" cy="52" rx="7" ry="9" fill="#fff" stroke="#1c1640" stroke-width="3.5"/>
+        <circle cx="48" cy="54" r="3.6" fill="#1c1640"/><circle cx="76" cy="54" r="3.6" fill="#1c1640"/>
+        <circle cx="37" cy="69" r="5" fill="#ff8fb1"/><circle cx="83" cy="69" r="5" fill="#ff8fb1"/>
+        <path d="M48 71c6 8 18 8 24 0" fill="none" stroke="#1c1640" stroke-width="4.5" stroke-linecap="round"/>
+        <text x="60" y="32" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#1c1640">LEI</text>
+      </svg>
+      <div>
+        <h1>Calc Fiscal <span class="badge">2026</span></h1>
+        <p id="tagline"></p>
+      </div>
+    </a>
+    <div class="lang" role="group" aria-label="Limba / Язык">
+      <button type="button" data-l="ro" aria-pressed="true">RO</button>
+      <button type="button" data-l="ru" aria-pressed="false">RU</button>
     </div>
   </header>
 
   <main id="view"></main>
 
-  <footer>
-    Rezultatele sunt orientative și folosesc regulile din 2026. Nu înlocuiesc un contabil sau un consultant financiar. Modificările propuse în politica fiscală pentru 2027 nu sunt incluse.
-    Surse: <a href="https://monitorul.fisc.md/ru/scutirile-personale-pentru-anul-2026-nu-au-fost-revizuite/" target="_blank" rel="noopener">FISC.MD</a>,
-    <a href="https://gov.md/ro/node/5613" target="_blank" rel="noopener">gov.md</a>,
-    <a href="https://assets.kpmg.com/content/dam/kpmg/md/pdf/2026/Tax-Card-MD-2026-RO.pdf" target="_blank" rel="noopener">KPMG Ghid Fiscal 2026</a>,
-    <a href="https://wageindicator.org/ro-md/munca-in-moldova/legislatia-muncii/remuneratie-si-timp-de-lucru" target="_blank" rel="noopener">Codul muncii (rezumat)</a>.
-  </footer>
+  <footer id="foot"></footer>
 </div>
 
 <script>
-/* ===== Reguli 2026 ===== */
-const R={ipv:.12,cnam:.09,cnas:.24,personal:2475,spouse:1815,dep:825,cap:360000,min:6300,div:.06,imm:.04,corp:.12,depTax:6};
+/* ================= Limbă ================= */
+let lang='ro';
+try{const s=localStorage.getItem('cf-lang');if(s==='ru'||s==='ro')lang=s}catch(e){}
+const t=(ro,ru)=>lang==='ru'?ru:ro;
+
+/* ================= Reguli 2026 ================= */
+const R={ipv:.12,cnam:.09,cnas:.24,personal:2475,spouse:1815,dep:825,cap:360000,min:6300,avg:17400,div:.06,imm:.04,corp:.12,depTax:6,aiLim:1200000,aiCnamMin:2527};
 const r2=x=>Math.round(x*100)/100;
-const fmt=x=>(isFinite(x)?r2(x):0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
-const fmt0=x=>Math.round(isFinite(x)?x:0).toLocaleString('ro-MD')+' lei';
-const pct=x=>(isFinite(x)?r2(x*100):0).toLocaleString('ro-MD',{maximumFractionDigits:2})+'%';
-const nr=x=>(isFinite(x)?x:0).toLocaleString('ro-MD',{maximumFractionDigits:2});
+const LOC=()=>lang==='ru'?'ru-RU':'ro-MD';
+const cur=()=>t('lei','лей');
+const fmt=x=>(isFinite(x)?r2(x):0).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur();
+const pct=x=>(isFinite(x)?r2(x*100):0).toLocaleString(LOC(),{maximumFractionDigits:2})+'%';
+const nr=x=>(isFinite(x)?x:0).toLocaleString(LOC(),{maximumFractionDigits:2});
+const fx=(x,c)=>(isFinite(x)?r2(x):0).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+' '+c;
 
 function salary(gross,o={personal:true,spouse:false,deps:0}){
-  const cnam=r2(gross*R.cnam), capped=gross*12>R.cap;
+  const cnam=r2(gross*R.cnam),capped=gross*12>R.cap;
   const ex=capped?0:(o.personal?R.personal:0)+(o.spouse?R.spouse:0)+(o.deps||0)*R.dep;
-  const base=Math.max(0,r2(gross-cnam-ex)), ipv=r2(base*R.ipv), net=r2(gross-cnam-ipv), cnas=r2(gross*R.cnas);
+  const base=Math.max(0,r2(gross-cnam-ex)),ipv=r2(base*R.ipv),net=r2(gross-cnam-ipv),cnas=r2(gross*R.cnas);
   return {gross,cnam,ex,base,ipv,net,cnas,cost:r2(gross+cnas),capped};
 }
-function netToGross(t,o){let lo=0,hi=t*2+10000;for(let i=0;i<80;i++){const m=(lo+hi)/2;salary(m,o).net<t?lo=m:hi=m}return r2(hi)}
+function netToGross(x,o){let lo=0,hi=x*2+10000;for(let i=0;i<80;i++){const m=(lo+hi)/2;salary(m,o).net<x?lo=m:hi=m}return r2(hi)}
 function annuity(P,r,n){return r?P*r/(1-Math.pow(1+r,-n)):P/n}
-function irr(flows){const npv=r=>flows.reduce((s,f,t)=>s+f/Math.pow(1+r,t),0);if(npv(0)>=0)return 0;let lo=0,hi=1;for(let i=0;i<100;i++){const m=(lo+hi)/2;npv(m)<0?lo=m:hi=m}return (lo+hi)/2}
+function irr(flows){const npv=r=>flows.reduce((s,f,i)=>s+f/Math.pow(1+r,i),0);if(npv(0)>=0)return 0;let lo=0,hi=1;for(let i=0;i<100;i++){const m=(lo+hi)/2;npv(m)<0?lo=m:hi=m}return (lo+hi)/2}
+function loan(P,rate,n,type,comPct,fee){n=Math.max(1,Math.floor(n));const r=rate/100/12;let bal=P;const A=annuity(P,r,n),rows=[],flows=[P*(1-comPct/100)];let ti=0,first=0,last=0;
+  for(let k=1;k<=n;k++){const i=bal*r,pr=type==='a'?A-i:P/n,pay=pr+i;bal=Math.max(0,bal-pr);ti+=i;if(k===1)first=pay;last=pay;flows.push(-(pay+fee));rows.push([k,fmt(pay+fee),fmt(pr),fmt(i),fmt(bal)])}
+  const com=P*comPct/100,fees=fee*n;return {first:first+fee,last:last+fee,ti,com,fees,tot:P+ti+com+fees,dae:Math.pow(1+irr(flows),12)-1,rows,n}}
 
-/* ===== Iconițe ===== */
+/* ================= Iconițe ================= */
 const S='stroke="var(--on)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
 const IC={
  salariu:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="5" y="13" width="38" height="22" rx="4" fill="#7ee0a6"/><circle cx="24" cy="24" r="6" fill="#fff"/><path d="M11 19h0M37 29h0"/></svg>`,
@@ -189,221 +243,444 @@ const IC={
  firma:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="10" y="9" width="28" height="33" rx="3" fill="#fff"/><rect x="15" y="15" width="6" height="6" fill="#6aa8ff"/><rect x="27" y="15" width="6" height="6" fill="#6aa8ff"/><rect x="15" y="25" width="6" height="6" fill="#6aa8ff"/><rect x="27" y="25" width="6" height="6" fill="#6aa8ff"/><path d="M21 42v-6h6v6"/></svg>`,
  dividende:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="25" r="16" fill="#fff"/><path d="M24 25V9a16 16 0 0 1 15.4 11.5z" fill="#ffd23f"/></svg>`,
  credit:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M6 18L24 7l18 11z" fill="#ffd23f"/><path d="M11 22v13M20 22v13M28 22v13M37 22v13M6 40h36"/></svg>`,
+ compara:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M24 7v34M14 41h20M8 13h32"/><path d="M8 13l-5 12a6 4 0 0 0 10 0z" fill="#ffd23f"/><path d="M40 13l-5 12a6 4 0 0 0 10 0z" fill="#ff8fb1"/></svg>`,
+ ipotecar:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M6 23L24 8l18 15" /><path d="M11 20v21h26V20" fill="#fff"/><rect x="20" y="29" width="8" height="12" fill="#ff9f5a"/><path d="M33 7v7"/></svg>`,
  depozit:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="25" cy="9" r="4.5" fill="#ffd23f"/><ellipse cx="24" cy="28" rx="15" ry="11" fill="#ff8fb1"/><path d="M14 21l-2-6 7 3" fill="#ff8fb1"/><path d="M17 38v4M31 38v4M21 19h7"/><circle cx="16" cy="26" r="1.2" fill="var(--on)"/><rect x="37" y="25" width="5" height="6" rx="2" fill="#ff8fb1"/></svg>`,
+ economii:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="24" r="17" fill="#fff"/><circle cx="24" cy="24" r="10" fill="#ff8fb1"/><circle cx="24" cy="24" r="3.5" fill="#fff"/><path d="M24 24L41 7M35 7h6v6"/></svg>`,
  vms:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="7" y="8" width="34" height="26" rx="3" fill="#fff"/><path d="M13 16h22M13 22h13"/><path d="M28 38l-1 6 5-2 5 2-1-6" fill="#ff8fb1"/><circle cx="32" cy="33" r="6" fill="#ffd23f"/></svg>`,
  inflatie:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M24 5c8 0 13 6 13 13 0 9-7 15-13 15S11 27 11 18c0-7 5-13 13-13z" fill="#ff8fb1"/><path d="M21 33h6l-3 4z" fill="#ff8fb1"/><path d="M24 37c-4 3 4 5 0 8"/><path d="M18 13c1-2 3-3 5-3" stroke="#fff"/></svg>`,
+ leasing:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M5 31v-7l3-1 5-9h20l6 9h3l1 8z" fill="#ff9f5a"/><path d="M15 17l-3 6h24l-4-6z" fill="#fff"/><circle cx="14" cy="32" r="4.5" fill="#fff"/><circle cx="34" cy="32" r="4.5" fill="#fff"/></svg>`,
+ valuta:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="17" cy="19" r="11" fill="#ffd23f"/><circle cx="31" cy="29" r="11" fill="#7ee0a6"/><path d="M14 19h6M28 29h6M31 26v6"/></svg>`,
  pret:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M6 23L23 6h19v19L25 42z" fill="#ffd23f"/><circle cx="34" cy="14" r="3.2" fill="#fff"/><path d="M17 26l8 8"/></svg>`,
  prag:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M8 7v33h33"/><path d="M12 37L39 12"/><path d="M12 25h27" stroke-dasharray="3 5"/><circle cx="25.5" cy="24.5" r="4.5" fill="#4fd18b"/></svg>`,
  amortizare:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="7" y="9" width="9" height="31" rx="2" fill="#6aa8ff"/><rect x="20" y="18" width="9" height="22" rx="2" fill="#6aa8ff"/><rect x="33" y="28" width="9" height="12" rx="2" fill="#6aa8ff"/></svg>`,
- leasing:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M5 31v-7l3-1 5-9h20l6 9h3l1 8z" fill="#ff9f5a"/><path d="M15 17l-3 6h24l-4-6z" fill="#fff"/><circle cx="14" cy="32" r="4.5" fill="#fff"/><circle cx="34" cy="32" r="4.5" fill="#fff"/></svg>`,
+ antreprenor:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="6" y="14" width="36" height="22" rx="3" fill="#a98bff"/><path d="M6 36h36l3 5H3z" fill="#fff"/><path d="M15 25l4 4 9-9" stroke="#fff"/></svg>`,
  ore:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="26" r="16" fill="#fff"/><path d="M24 16v10l7 5M19 6h10M24 6v4"/></svg>`,
  concediu:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="24" cy="24" r="9" fill="#ffd23f"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.5 10.5l3.5 3.5M34 34l3.5 3.5M37.5 10.5L34 14M14 34l-3.5 3.5"/></svg>`,
- echipa:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="17" cy="16" r="6" fill="#fff"/><circle cx="33" cy="18" r="5" fill="#fff"/><path d="M5 41c0-8 5-13 12-13s12 5 12 13z" fill="#a98bff"/><path d="M27 41c1-7 3-11 6-11s9 4 10 11z" fill="#4fd18b"/></svg>`
+ medical:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="7" y="7" width="34" height="34" rx="8" fill="#fff"/><path d="M20 14h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#ff8fb1"/></svg>`,
+ maternitate:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M10 22h28a14 14 0 0 1-28 0z" fill="#ff8fb1"/><path d="M38 22c0-8-6-14-14-14v14" fill="#fff"/><circle cx="16" cy="40" r="3" fill="#fff"/><circle cx="32" cy="40" r="3" fill="#fff"/><path d="M4 16h6v6"/></svg>`,
+ echipa:`<svg viewBox="0 0 48 48" fill="none" ${S}><circle cx="17" cy="16" r="6" fill="#fff"/><circle cx="33" cy="18" r="5" fill="#fff"/><path d="M5 41c0-8 5-13 12-13s12 5 12 13z" fill="#a98bff"/><path d="M27 41c1-7 3-11 6-11s9 4 10 11z" fill="#4fd18b"/></svg>`,
+ calendar:`<svg viewBox="0 0 48 48" fill="none" ${S}><rect x="6" y="10" width="36" height="32" rx="5" fill="#fff"/><path d="M6 19h36" /><rect x="6" y="10" width="36" height="9" rx="4" fill="#ff8fb1"/><path d="M15 6v8M33 6v8"/><circle cx="31" cy="31" r="4" fill="#ffd23f"/></svg>`,
+ quiz:`<svg viewBox="0 0 48 48" fill="none" ${S}><path d="M9 9h30a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H22l-9 7v-7H9a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" fill="#ffd23f"/><path d="M19 17a5 5 0 1 1 6 5v3M25 29.5h0"/></svg>`
 };
 
-/* ===== Câmpuri ===== */
-const num=(id,label,value,u='lei',o={})=>({t:'num',id,label,value,u,...o});
+/* ================= Câmpuri ================= */
+const num=(id,label,value,u,o={})=>({t:'num',id,label,value,u:u===undefined?null:u,...o});
 const sel=(id,label,opts,value,o={})=>({t:'sel',id,label,opts,value,...o});
 const chk=(id,label,value=false,o={})=>({t:'chk',id,label,value,...o});
 const seg=(id,opts,value,o={})=>({t:'seg',id,opts,value,...o});
+const sub=(id,label,o={})=>({t:'sub',id,label,...o});
 const L=(k,n,c='',s='')=>({k,n,c,s});
-const VAT_OPTS=[['20','20% · standard'],['12','12% · cotă redusă'],['8','8% · cotă redusă'],['0','0% · cotă zero']];
+const VAT=()=>[['20',t('20% · cota standard','20% · стандартная ставка')],['8',t('8% · redusă (HoReCa, pâine, lactate, medicamente, gaz…)','8% · льготная (HoReCa, хлеб, молочка, лекарства, газ…)')],['0',t('0% · cota zero (export etc.)','0% · нулевая (экспорт и др.)')]];
 
-/* ===== Calculatoare ===== */
-const CALCS=[
-/* --- SALARII --- */
-{id:'salariu',g:0,name:'Salariu',desc:'Brut ↔ net + cost angajator',c:'var(--green)',
- fields:[seg('dir',[['g','Din brut în net'],['n','Din net în brut']],'g'),
-  num('amt',v=>v.dir==='g'?'Salariu brut lunar':'Salariu net dorit',12000),
-  chk('per','Scutire personală (2 475 lei/lună)',true),chk('sp','Scutire pentru soț/soție (1 815 lei/lună)'),
-  num('deps','Persoane întreținute (825 lei/lună fiecare)',0,'pers.')],
- run(v){const o={personal:v.per,spouse:v.sp,deps:Math.floor(v.deps)};const g=v.dir==='g'?v.amt:netToGross(v.amt,o);const s=salary(g,o);
-  const notes=[];if(s.capped)notes.push(['warn','Venitul anual depășește 360 000 lei, așa că scutirile nu se aplică.']);
-  if(s.gross>0&&s.gross<R.min)notes.push(['warn','Sub salariul minim de 6 300 lei. La normă întreagă, CNAS se calculează cel puțin din salariul minim.']);
-  return {hl:v.dir==='g'?'Salariu net în mână':'Salariu brut necesar',hv:fmt(v.dir==='g'?s.net:s.gross),
-   lines:[L('Salariu brut',fmt(s.gross)),L('CNAM 9%','− '+fmt(s.cnam),'neg','asigurare medicală, angajat'),L('Scutiri aplicate',fmt(s.ex)),L('Venit impozabil',fmt(s.base)),
-    L('Impozit pe venit 12%','− '+fmt(s.ipv),'neg'),L('Salariu net',fmt(s.net),'tot'),L('CNAS 24%','+ '+fmt(s.cnas),'','plătită de angajator, peste brut'),L('Cost total angajator',fmt(s.cost),'tot')],
-   bar:[[s.net,'var(--green)','Net angajat'],[s.cnam+s.ipv,'var(--pink)','Impozit + CNAM'],[s.cnas,'var(--yellow)','CNAS angajator']],notes};}},
+/* ================= Calculatoare ================= */
+let CALCS=[];
+function buildCalcs(){ const lei=cur(); CALCS=[
+/* ---------- SALARII ---------- */
+{id:'salariu',g:0,c:'var(--green)',name:t('Salariu','Зарплата'),desc:t('Brut ↔ net + cost angajator','Брутто ↔ нетто + расходы работодателя'),
+ fields:[seg('dir',[['g',t('Din brut în net','Из брутто в нетто')],['n',t('Din net în brut','Из нетто в брутто')]],'g'),
+  num('amt',v=>v.dir==='g'?t('Salariu brut lunar','Зарплата брутто в месяц'):t('Salariu net dorit','Желаемая зарплата нетто'),12000),
+  chk('per',t('Scutire personală (2 475 lei/lună)','Личное освобождение (2 475 лей/мес.)'),true),chk('sp',t('Scutire pentru soț/soție (1 815 lei/lună)','Освобождение на супруга (1 815 лей/мес.)')),
+  num('deps',t('Persoane întreținute (825 lei/lună fiecare)','Иждивенцы (825 лей/мес. каждый)'),0,t('pers.','чел.'))],
+ run(v){const o={personal:v.per,spouse:v.sp,deps:Math.floor(v.deps)};const g=v.dir==='g'?v.amt:netToGross(v.amt,o);const s=salary(g,o);const notes=[];
+  if(s.capped)notes.push(['warn',t('Venitul anual depășește 360 000 lei, așa că scutirile nu se aplică.','Годовой доход превышает 360 000 лей, поэтому освобождения не применяются.')]);
+  if(s.gross>0&&s.gross<R.min)notes.push(['warn',t('Sub salariul minim de 6 300 lei. La normă întreagă, CNAS se calculează cel puțin din salariul minim.','Ниже минимальной зарплаты 6 300 лей. При полной ставке CNAS начисляется минимум с минимальной зарплаты.')]);
+  return {hl:v.dir==='g'?t('Salariu net în mână','Зарплата на руки'):t('Salariu brut necesar','Необходимое брутто'),hv:fmt(v.dir==='g'?s.net:s.gross),
+   lines:[L(t('Salariu brut','Зарплата брутто'),fmt(s.gross)),L('CNAM 9%','− '+fmt(s.cnam),'neg',t('asigurare medicală, angajat','медстраховка, работник')),L(t('Scutiri aplicate','Применённые освобождения'),fmt(s.ex)),L(t('Venit impozabil','Налогооблагаемый доход'),fmt(s.base)),
+    L(t('Impozit pe venit 12%','Подоходный налог 12%'),'− '+fmt(s.ipv),'neg'),L(t('Salariu net','Зарплата нетто'),fmt(s.net),'tot'),L('CNAS 24%','+ '+fmt(s.cnas),'',t('plătită de angajator, peste brut','платит работодатель, сверх брутто')),L(t('Cost total angajator','Полная стоимость для работодателя'),fmt(s.cost),'tot')],
+   bar:[[s.net,'var(--green)',t('Net angajat','Нетто работнику')],[s.cnam+s.ipv,'var(--pink)',t('Impozit + CNAM','Налог + CNAM')],[s.cnas,'var(--yellow)',t('CNAS angajator','CNAS работодателя')]],notes};},
+ learn:[t('Din salariul brut se reține CNAM 9%.','Из брутто удерживается CNAM 9%.'),t('Din ce rămâne se scad scutirile (personală 2 475 lei/lună etc.), dacă venitul anual e sub 360 000 lei.','Из остатка вычитаются освобождения (личное 2 475 лей/мес. и др.), если годовой доход меньше 360 000 лей.'),t('Pe baza rămasă se aplică impozitul de 12%.','К оставшейся базе применяется налог 12%.'),t('Net = brut − CNAM − impozit. Angajatorul mai plătește separat CNAS 24% din brut.','Нетто = брутто − CNAM − налог. Работодатель отдельно платит CNAS 24% от брутто.')],
+ law:t('Codul fiscal art. 15, 33–35, 88; Legea bugetului asigurărilor sociale 2026','Налоговый кодекс ст. 15, 33–35, 88; Закон о бюджете соцстрахования 2026')},
 
-{id:'ore',g:0,name:'Ore suplimentare',desc:'Peste program, noapte, sărbători',c:'var(--green)',
- fields:[num('sal','Salariu brut lunar',12000),num('norm','Ore normă în lună',169,'ore'),
-  num('h150','Ore suplimentare plătite cu 150% (primele 2 ore pe zi)',6,'ore'),num('h200','Ore suplimentare plătite cu 200% (după primele 2 ore)',2,'ore'),
-  num('hs','Ore în zi de odihnă sau sărbătoare, în cadrul normei (+100%)',8,'ore'),num('hn','Ore de noapte, 22:00–06:00 (+50%)',0,'ore'),chk('per','Scutire personală',true)],
- run(v){const h=v.norm?v.sal/v.norm:0;const a=v.h150*h*1.5,b=v.h200*h*2,c=v.hs*h,d=v.hn*h*.5,extra=a+b+c+d,s=salary(v.sal+extra,{personal:v.per}),s0=salary(v.sal,{personal:v.per});
-  return {hl:'Plată suplimentară (brut)',hv:fmt(extra),hs:'net în plus: '+fmt(s.net-s0.net),
-   lines:[L('Tarif pe oră',fmt(h),'',v.sal?'salariu / ore normă':''),L('Ore la 150%','+ '+fmt(a),'pos'),L('Ore la 200%','+ '+fmt(b),'pos'),L('Zi de odihnă/sărbătoare','+ '+fmt(c),'pos','supliment peste ora deja plătită'),L('Spor de noapte 50%','+ '+fmt(d),'pos'),
-    L('Brut total în lună',fmt(s.gross),'tot'),L('Net total în lună',fmt(s.net),'tot'),L('Cost angajator',fmt(s.cost))],
-   notes:[['','Codul muncii stabilește minimele: 150% pentru primele 2 ore suplimentare, 200% pentru următoarele, cel puțin dublu în zile de odihnă și sărbători, +50% pentru noapte. Orele în zi de odihnă peste normă se plătesc integral dublu. Contractul poate prevedea mai mult.']]};}},
+{id:'ore',g:0,c:'var(--green)',name:t('Ore suplimentare','Сверхурочные'),desc:t('Peste program, noapte, sărbători','Сверхурочные, ночь, праздники'),
+ fields:[num('sal',t('Salariu brut lunar','Зарплата брутто в месяц'),12000),num('norm',t('Ore normă în lună','Норма часов в месяце'),169,t('ore','ч')),
+  num('h150',t('Ore suplimentare la 150% (primele 2 ore pe zi)','Сверхурочные по 150% (первые 2 часа в день)'),6,t('ore','ч')),num('h200',t('Ore suplimentare la 200% (după primele 2 ore)','Сверхурочные по 200% (после первых 2 часов)'),2,t('ore','ч')),
+  num('hs',t('Ore în zi de odihnă/sărbătoare, în cadrul normei (+100%)','Часы в выходной/праздник в пределах нормы (+100%)'),8,t('ore','ч')),num('hn',t('Ore de noapte, 22:00–06:00 (+50%)','Ночные часы, 22:00–06:00 (+50%)'),0,t('ore','ч')),chk('per',t('Scutire personală','Личное освобождение'),true)],
+ run(v){const h=v.norm?v.sal/v.norm:0,a=v.h150*h*1.5,b=v.h200*h*2,c=v.hs*h,d=v.hn*h*.5,extra=a+b+c+d,s=salary(v.sal+extra,{personal:v.per}),s0=salary(v.sal,{personal:v.per});
+  return {hl:t('Plată suplimentară (brut)','Доплата (брутто)'),hv:fmt(extra),hs:t('net în plus: ','нетто дополнительно: ')+fmt(s.net-s0.net),
+   lines:[L(t('Tarif pe oră','Часовая ставка'),fmt(h)),L(t('Ore la 150%','Часы по 150%'),'+ '+fmt(a),'pos'),L(t('Ore la 200%','Часы по 200%'),'+ '+fmt(b),'pos'),L(t('Zi de odihnă/sărbătoare','Выходной/праздник'),'+ '+fmt(c),'pos',t('supliment peste ora deja plătită','доплата сверх уже оплаченного часа')),L(t('Spor de noapte 50%','Ночная надбавка 50%'),'+ '+fmt(d),'pos'),
+    L(t('Brut total în lună','Итого брутто за месяц'),fmt(s.gross),'tot'),L(t('Net total în lună','Итого нетто за месяц'),fmt(s.net),'tot'),L(t('Cost angajator','Расходы работодателя'),fmt(s.cost))],
+   notes:[['',t('Acestea sunt minimele din Codul muncii. Orele în zi de odihnă peste normă se plătesc integral dublu. Contractul poate prevedea mai mult.','Это минимумы Трудового кодекса. Часы в выходной сверх нормы оплачиваются полностью в двойном размере. Договор может предусматривать больше.')]]};},
+ learn:[t('Tarif pe oră = salariu lunar / orele normei din lună.','Часовая ставка = месячная зарплата / норма часов.'),t('Primele 2 ore suplimentare pe zi: cel puțin 150%. Următoarele: cel puțin 200%.','Первые 2 сверхурочных часа в день: не менее 150%. Следующие: не менее 200%.'),t('Munca în zi de odihnă sau sărbătoare: cel puțin dublu.','Работа в выходной или праздник: не менее двойного размера.'),t('Noaptea (22:00–06:00): spor de cel puțin 50% pe oră.','Ночью (22:00–06:00): надбавка не менее 50% за час.')],
+ law:t('Codul muncii art. 104, 158, 159','Трудовой кодекс ст. 104, 158, 159')},
 
-{id:'concediu',g:0,name:'Concediu de odihnă',desc:'Cât primești pe concediu',c:'var(--green)',
- fields:[num('inc','Venit total din ultimele 3 luni',36000),num('wd','Zile lucrate în aceste 3 luni',63,'zile'),num('ld','Zile lucrătoare din concediu',20,'zile')],
+{id:'concediu',g:0,c:'var(--green)',name:t('Concediu de odihnă','Отпускные'),desc:t('Cât primești pe concediu','Сколько получите за отпуск'),
+ fields:[num('inc',t('Venit total din ultimele 3 luni','Доход за последние 3 месяца'),36000),num('wd',t('Zile lucrate în aceste 3 luni','Отработанные дни за эти 3 месяца'),63,t('zile','дн.')),num('ld',t('Zile lucrătoare din concediu','Рабочие дни отпуска'),20,t('zile','дн.'))],
  run(v){const avg=v.wd?v.inc/v.wd:0,b=avg*v.ld,cn=b*R.cnam,ip=(b-cn)*R.ipv;
-  return {hl:'Indemnizație de concediu (brut)',hv:fmt(b),hs:'aproximativ '+fmt(b-cn-ip)+' net',
-   lines:[L('Salariu mediu zilnic',fmt(avg),'','venit 3 luni / zile lucrate'),L('Zile de concediu plătite',nr(v.ld)+' zile'),L('Indemnizație brută',fmt(b),'tot'),L('CNAM 9%','− '+fmt(cn),'neg'),L('Impozit pe venit 12%','− '+fmt(ip),'neg','fără scutire, presupunând că e folosită la salariu'),L('Estimare net',fmt(b-cn-ip),'tot')],
-   notes:[['','Concediul anual minim e de 28 de zile calendaristice. Indemnizația se calculează din salariul mediu zilnic al ultimelor 3 luni, după HG nr. 426/2004, înmulțit cu zilele lucrătoare din perioada concediului.']]};}},
+  return {hl:t('Indemnizație de concediu (brut)','Отпускные (брутто)'),hv:fmt(b),hs:t('aproximativ ','примерно ')+fmt(b-cn-ip)+t(' net',' нетто'),
+   lines:[L(t('Salariu mediu zilnic','Средний дневной заработок'),fmt(avg)),L(t('Zile plătite','Оплачиваемые дни'),nr(v.ld)),L(t('Indemnizație brută','Отпускные брутто'),fmt(b),'tot'),L('CNAM 9%','− '+fmt(cn),'neg'),L(t('Impozit pe venit 12%','Подоходный налог 12%'),'− '+fmt(ip),'neg',t('fără scutire (folosită la salariu)','без освобождения (использовано в зарплате)')),L(t('Estimare net','Оценка нетто'),fmt(b-cn-ip),'tot')]};},
+ learn:[t('Se adună venitul din ultimele 3 luni calendaristice.','Суммируется доход за последние 3 календарных месяца.'),t('Se împarte la zilele efectiv lucrate în acele luni: rezultă salariul mediu zilnic.','Делится на фактически отработанные дни: получается средний дневной заработок.'),t('Se înmulțește cu zilele lucrătoare din perioada concediului.','Умножается на рабочие дни периода отпуска.'),t('Concediul anual minim e de 28 de zile calendaristice.','Минимальный ежегодный отпуск 28 календарных дней.')],
+ law:t('Codul muncii art. 112; HG nr. 426/2004','Трудовой кодекс ст. 112; ПП № 426/2004')},
 
-{id:'echipa',g:0,name:'Cost echipă',desc:'Mai mulți angajați sau un buget',c:'var(--green)',
- fields:[seg('m',[['r','Am angajații'],['b','Am un buget']],'r'),
-  num('n1','Post 1 · nr. angajați',2,'pers.',{show:v=>v.m==='r'}),num('s1','Post 1 · salariu brut',10000,'lei',{show:v=>v.m==='r'}),
-  num('n2','Post 2 · nr. angajați',1,'pers.',{show:v=>v.m==='r'}),num('s2','Post 2 · salariu brut',15000,'lei',{show:v=>v.m==='r'}),
-  num('n3','Post 3 · nr. angajați',0,'pers.',{show:v=>v.m==='r'}),num('s3','Post 3 · salariu brut',8000,'lei',{show:v=>v.m==='r'}),
-  num('bud','Buget lunar pentru salarii (cu tot cu CNAS)',60000,'lei',{show:v=>v.m==='b'}),num('sb','Salariu brut pe angajat',10000,'lei',{show:v=>v.m==='b'})],
+{id:'medical',g:0,c:'var(--green)',name:t('Concediu medical','Больничный'),desc:t('Angajator + CNAS','Работодатель + CNAS'),
+ fields:[num('base',t('Venit lunar mediu asigurat (ultimele 12 luni)','Средний месячный застрахованный доход (12 мес.)'),12000),
+  num('days',t('Zile lucrătoare de boală','Рабочие дни болезни'),10,t('zile','дн.')),num('wm',t('Zile lucrătoare în luna respectivă','Рабочих дней в этом месяце'),21,t('zile','дн.')),
+  sel('st',t('Stagiu de cotizare','Страховой стаж'),[['60',t('până la 5 ani · 60%','до 5 лет · 60%')],['70',t('5–8 ani · 70%','5–8 лет · 70%')],['90',t('peste 8 ani · 90%','более 8 лет · 90%')],['100',t('tuberculoză, SIDA, cancer, accident de muncă · 100%','туберкулёз, СПИД, онкология, травма на работе · 100%')]],'90'),
+  num('used',t('Zile plătite deja de angajator în acest an','Дней уже оплачено работодателем в этом году'),0,t('zile','дн.'))],
+ run(v){const cap=5*R.avg,base=Math.min(v.base,cap),day=v.wm?base/v.wm:0,serious=v.st==='100';
+  const ed=serious?0:Math.max(0,Math.min(5,15-v.used,v.days)),cd=Math.max(0,v.days-ed),emp=ed*day*.75,cn=cd*day*(+v.st)/100;const notes=[];
+  if(v.base>cap)notes.push(['warn',t('Baza e plafonată la 5 salarii medii pe economie (87 000 lei/lună).','База ограничена 5 средними зарплатами (87 000 лей/мес.).')]);
+  notes.push(['',t('Estimare: ziua medie = venitul lunar mediu / zilele lucrătoare din lună. Suma e brută; pentru plata CNAS e nevoie de stagiu de cel puțin 3 ani (sau 9 luni în ultimele 24).','Оценка: средний день = средний месячный доход / рабочие дни месяца. Сумма брутто; для выплаты CNAS нужен стаж не менее 3 лет (или 9 месяцев за последние 24).')]);
+  return {hl:t('Indemnizație totală (brut)','Пособие всего (брутто)'),hv:fmt(emp+cn),
+   lines:[L(t('Bază de calcul','База расчёта'),fmt(base)),L(t('Medie pe zi','Средняя за день'),fmt(day)),L(t('Plătește angajatorul','Платит работодатель'),fmt(emp),'',nr(ed)+t(' zile × 75%',' дн. × 75%')),L(t('Plătește CNAS','Платит CNAS'),fmt(cn),'',nr(cd)+t(' zile × ',' дн. × ')+v.st+'%'),L(t('Total','Итого'),fmt(emp+cn),'tot')],
+   bar:[[emp,'var(--yellow)',t('Angajator','Работодатель')],[cn,'var(--green)','CNAS']],notes};},
+ learn:[t('Baza = venitul mediu lunar asigurat din ultimele 12 luni, plafonat la 5 salarii medii.','База = средний застрахованный доход за 12 месяцев, не более 5 средних зарплат.'),t('Primele 5 zile le plătește angajatorul, cu 75% (maximum 15 zile pe an).','Первые 5 дней оплачивает работодатель по 75% (максимум 15 дней в год).'),t('Din ziua a 6-a plătește CNAS: 60%, 70% sau 90%, după stagiu.','С 6-го дня платит CNAS: 60%, 70% или 90% в зависимости от стажа.'),t('Pentru tuberculoză, SIDA, cancer: 100% din prima zi, de la CNAS.','При туберкулёзе, СПИДе, онкологии: 100% с первого дня, от CNAS.')],
+ law:t('Legea nr. 289/2004; HG nr. 108/2005','Закон № 289/2004; ПП № 108/2005')},
+
+{id:'maternitate',g:0,c:'var(--green)',name:t('Maternitate și copil','Декрет и ребёнок'),desc:t('Indemnizații pentru părinți','Пособия родителям'),
+ fields:[num('base',t('Venit lunar mediu asigurat (ultimele 12 luni)','Средний месячный застрахованный доход (12 мес.)'),12000),
+  sel('d',t('Concediu de maternitate','Декретный отпуск'),[['126',t('126 de zile · naștere normală','126 дней · обычные роды')],['140',t('140 de zile · naștere complicată','140 дней · осложнённые роды')],['182',t('182 de zile · 3+ copii','182 дня · 3+ детей')]],'126'),
+  sel('opt',t('Opțiunea pentru creșterea copilului','Вариант пособия по уходу'),[['1',t('I · 30% timp de 3 ani','I · 30% в течение 3 лет')],['2',t('II · 60% un an, apoi 30% un an','II · 60% год, затем 30% год')],['3',t('III · 90% timp de 1 an','III · 90% в течение 1 года')]],'2')],
+ run(v){const cap=5*R.avg,base=Math.min(v.base,cap),mat=base/30.4*(+v.d);let rows=[],tot=0;
+  if(v.opt==='1'){rows=[[t('Lunile 1–36','Месяцы 1–36'),fmt(base*.3),fmt(base*.3*36)]];tot=base*.3*36}
+  else if(v.opt==='2'){rows=[[t('Lunile 1–12','Месяцы 1–12'),fmt(base*.6),fmt(base*.6*12)],[t('Lunile 13–24','Месяцы 13–24'),fmt(base*.3),fmt(base*.3*12)]];tot=base*.6*12+base*.3*12}
+  else{rows=[[t('Lunile 1–12','Месяцы 1–12'),fmt(base*.9),fmt(base*.9*12)]];tot=base*.9*12}
+  return {hl:t('Indemnizație de maternitate (brut)','Пособие по беременности и родам (брутто)'),hv:fmt(mat),hs:t('100% din bază, ','100% базы, ')+v.d+t(' de zile',' дней'),
+   lines:[L(t('Bază de calcul','База расчёта'),fmt(base)),L(t('Maternitate','Декретные'),fmt(mat),'tot'),L(t('Creșterea copilului, prima lună','Уход за ребёнком, первый месяц'),fmt(base*({1:.3,2:.6,3:.9})[v.opt])),L(t('Creșterea copilului, total','Уход за ребёнком, всего'),fmt(tot),'tot'),L(t('Total indemnizații','Всего пособий'),fmt(mat+tot),'tot')],
+   table:{h:[t('Perioada','Период'),t('Pe lună','В месяц'),t('Total','Итого')],r:rows},
+   notes:[['',t('Estimare pentru persoane asigurate. Baza e venitul mediu asigurat din ultimele 12 luni, plafonat. Pot exista sume minime și alte plafoane stabilite anual; verifică la CNAS.','Оценка для застрахованных лиц. База — средний застрахованный доход за 12 месяцев, с ограничением. Могут быть минимальные суммы и другие ежегодные лимиты; уточняйте в CNAS.')]]};},
+ learn:[t('Maternitate: 100% din baza de calcul, pentru 126 de zile (140 la complicații, 182 la sarcină multiplă cu 3+ copii).','Декретные: 100% базы, на 126 дней (140 при осложнениях, 182 при 3+ детях).'),t('Creșterea copilului, 3 opțiuni: 30% pe 3 ani, 60% + 30% pe 2 ani sau 90% pe 1 an.','Уход за ребёнком, 3 варианта: 30% на 3 года, 60% + 30% на 2 года или 90% на 1 год.'),t('Opțiunea III dă cei mai mulți bani pe lună, dar pe cea mai scurtă perioadă.','Вариант III даёт больше всего в месяц, но на самый короткий срок.')],
+ law:t('Legea nr. 289/2004 privind indemnizațiile pentru incapacitate temporară de muncă','Закон № 289/2004 о пособиях по временной нетрудоспособности')},
+
+{id:'echipa',g:0,c:'var(--green)',name:t('Cost echipă','Расходы на команду'),desc:t('Mai mulți angajați sau un buget','Несколько сотрудников или бюджет'),
+ fields:[seg('m',[['r',t('Am angajații','Есть сотрудники')],['b',t('Am un buget','Есть бюджет')]],'r'),
+  num('n1',t('Post 1 · nr. angajați','Должность 1 · кол-во'),2,t('pers.','чел.'),{show:v=>v.m==='r'}),num('s1',t('Post 1 · salariu brut','Должность 1 · брутто'),10000,lei,{show:v=>v.m==='r'}),
+  num('n2',t('Post 2 · nr. angajați','Должность 2 · кол-во'),1,t('pers.','чел.'),{show:v=>v.m==='r'}),num('s2',t('Post 2 · salariu brut','Должность 2 · брутто'),15000,lei,{show:v=>v.m==='r'}),
+  num('n3',t('Post 3 · nr. angajați','Должность 3 · кол-во'),0,t('pers.','чел.'),{show:v=>v.m==='r'}),num('s3',t('Post 3 · salariu brut','Должность 3 · брутто'),8000,lei,{show:v=>v.m==='r'}),
+  num('bud',t('Buget lunar pentru salarii (cu CNAS)','Месячный бюджет на зарплаты (с CNAS)'),60000,lei,{show:v=>v.m==='b'}),num('sb',t('Salariu brut pe angajat','Брутто на сотрудника'),10000,lei,{show:v=>v.m==='b'})],
  run(v){if(v.m==='b'){const s=salary(v.sb),k=s.cost?Math.floor(v.bud/s.cost):0;
-   return {hl:'Angajați pe care îi poți plăti',hv:k+' pers.',hs:'rămân '+fmt(v.bud-k*s.cost),
-    lines:[L('Cost per angajat',fmt(s.cost),'','brut + CNAS 24%'),L('Net per angajat',fmt(s.net)),L('Cost total pentru '+k+' angajați',fmt(k*s.cost),'tot'),L('Rest din buget',fmt(v.bud-k*s.cost))]};}
-  let G=0,N=0,C=0,T=0,cost=0;const rows=[];[[v.n1,v.s1,'Post 1'],[v.n2,v.s2,'Post 2'],[v.n3,v.s3,'Post 3']].forEach(([n,sg,l])=>{n=Math.floor(n);if(!n)return;const s=salary(sg);G+=n*s.gross;N+=n*s.net;C+=n*s.cnas;T+=n*(s.cnam+s.ipv);cost+=n*s.cost;rows.push([l,n,fmt(s.gross),fmt(s.net),fmt(n*s.cost)])});
-  return {hl:'Cost lunar total',hv:fmt(cost),hs:'pe an: '+fmt(cost*12),
-   lines:[L('Total salarii brute',fmt(G)),L('Total net plătit angajaților',fmt(N)),L('Rețineri (CNAM + impozit)',fmt(T),'neg'),L('CNAS 24% angajator',fmt(C),'neg'),L('Total la buget pe lună',fmt(T+C),'tot')],
-   bar:[[N,'var(--green)','Net angajați'],[T,'var(--pink)','Rețineri'],[C,'var(--yellow)','CNAS']],
-   table:rows.length?{h:['Post','Nr.','Brut','Net','Cost total'],r:rows}:null};}},
+   return {hl:t('Angajați pe care îi poți plăti','Сколько сотрудников можно оплатить'),hv:k+' '+t('pers.','чел.'),hs:t('rămân ','остаётся ')+fmt(v.bud-k*s.cost),
+    lines:[L(t('Cost per angajat','Расход на сотрудника'),fmt(s.cost),'',t('brut + CNAS 24%','брутто + CNAS 24%')),L(t('Net per angajat','Нетто на сотрудника'),fmt(s.net)),L(t('Cost total','Общий расход'),fmt(k*s.cost),'tot'),L(t('Rest din buget','Остаток бюджета'),fmt(v.bud-k*s.cost))]};}
+  let G=0,N=0,C=0,T=0,cost=0;const rows=[];[[v.n1,v.s1,1],[v.n2,v.s2,2],[v.n3,v.s3,3]].forEach(([n,sg,i])=>{n=Math.floor(n);if(!n)return;const s=salary(sg);G+=n*s.gross;N+=n*s.net;C+=n*s.cnas;T+=n*(s.cnam+s.ipv);cost+=n*s.cost;rows.push([t('Post ','Должн. ')+i,n,fmt(s.gross),fmt(s.net),fmt(n*s.cost)])});
+  return {hl:t('Cost lunar total','Общий расход в месяц'),hv:fmt(cost),hs:t('pe an: ','в год: ')+fmt(cost*12),
+   lines:[L(t('Total salarii brute','Итого брутто'),fmt(G)),L(t('Total net angajați','Итого нетто сотрудникам'),fmt(N)),L(t('Rețineri (CNAM + impozit)','Удержания (CNAM + налог)'),fmt(T),'neg'),L(t('CNAS 24% angajator','CNAS 24% работодателя'),fmt(C),'neg'),L(t('Total la buget pe lună','Итого в бюджет в месяц'),fmt(T+C),'tot')],
+   bar:[[N,'var(--green)',t('Net angajați','Нетто')],[T,'var(--pink)',t('Rețineri','Удержания')],[C,'var(--yellow)','CNAS']],
+   table:rows.length?{h:[t('Post','Должн.'),t('Nr.','Кол.'),t('Brut','Брутто'),t('Net','Нетто'),t('Cost total','Расход')],r:rows}:null};},
+ learn:[t('Costul unui angajat = salariu brut + CNAS 24%.','Расход на сотрудника = брутто + CNAS 24%.'),t('Pentru buget: împarți bugetul la costul unui angajat și rotunjești în jos.','Для бюджета: делите бюджет на расход на одного сотрудника и округляете вниз.'),t('Calculul presupune scutirea personală pentru fiecare angajat.','Расчёт предполагает личное освобождение для каждого.')],
+ law:t('Codul fiscal art. 88; Legea nr. 489/1999','Налоговый кодекс ст. 88; Закон № 489/1999')},
 
-/* --- FIRMA --- */
-{id:'tva',g:1,name:'TVA',desc:'Adaugă sau extrage TVA',c:'var(--pink)',
- fields:[seg('m',[['a','Adaugă TVA'],['e','Extrage din preț']],'a'),num('amt',v=>v.m==='a'?'Suma fără TVA':'Prețul cu TVA inclus',1000),sel('rate','Cota TVA',VAT_OPTS,'20')],
- run(v){const r=+v.rate/100;let n,t,g;if(v.m==='a'){n=v.amt;t=r2(n*r);g=n+t}else{g=v.amt;n=r2(g/(1+r));t=g-n}
-  return {hl:'TVA',hv:fmt(t),lines:[L('Valoare fără TVA',fmt(n)),L('TVA '+v.rate+'%',fmt(t),'neg'),L('Valoare cu TVA',fmt(g),'tot')],
-   notes:[['','Cota redusă depinde de categoria exactă a mărfii sau serviciului (art. 96 din Codul fiscal). Înregistrarea ca plătitor de TVA e obligatorie când livrările impozabile depășesc 1 200 000 lei în 12 luni.']]};}},
+/* ---------- FIRMA ---------- */
+{id:'tva',g:1,c:'var(--pink)',name:t('TVA','НДС'),desc:t('Adaugă sau extrage TVA','Начислить или выделить НДС'),
+ fields:[seg('m',[['a',t('Adaugă TVA','Начислить НДС')],['e',t('Extrage din preț','Выделить из цены')]],'a'),num('amt',v=>v.m==='a'?t('Suma fără TVA','Сумма без НДС'):t('Prețul cu TVA inclus','Цена с НДС'),1000),sel('rate',t('Cota TVA','Ставка НДС'),VAT(),'20')],
+ run(v){const r=+v.rate/100;let n,x,g;if(v.m==='a'){n=v.amt;x=r2(n*r);g=n+x}else{g=v.amt;n=r2(g/(1+r));x=g-n}
+  return {hl:t('TVA','НДС'),hv:fmt(x),lines:[L(t('Valoare fără TVA','Стоимость без НДС'),fmt(n)),L(t('TVA ','НДС ')+v.rate+'%',fmt(x),'neg'),L(t('Valoare cu TVA','Стоимость с НДС'),fmt(g),'tot')],
+   notes:[['',t('Înregistrarea ca plătitor de TVA e obligatorie peste 1 500 000 lei cifră de afaceri anuală.','Регистрация плательщиком НДС обязательна при обороте свыше 1 500 000 лей в год.')]]};},
+ learn:[t('Adaugă: TVA = suma × cota; preț final = suma + TVA.','Начислить: НДС = сумма × ставка; итог = сумма + НДС.'),t('Extrage: suma fără TVA = preț / (1 + cota); TVA = preț − suma fără TVA.','Выделить: без НДС = цена / (1 + ставка); НДС = цена − без НДС.'),t('Exemplu: din 120 lei cu TVA 20%, TVA e 20 lei, nu 24.','Пример: из 120 лей с НДС 20% налог 20 лей, а не 24.')],
+ law:t('Codul fiscal art. 96, 112','Налоговый кодекс ст. 96, 112')},
 
-{id:'firma',g:1,name:'Impozit firmă',desc:'Regim general, IMM sau II',c:'var(--pink)',
- fields:[sel('reg','Regim fiscal',[['g','Regim general · 12% din profit'],['i','IMM neplătitor de TVA · 4% din venit'],['ii','Întreprindere individuală · 12% din profit']],'g'),
-  num('rev','Venituri anuale',800000),num('exp','Cheltuieli deductibile anuale',550000,'lei',{show:v=>v.reg!=='i'})],
- run(v){if(v.reg==='i'){const t=v.rev*R.imm;return {hl:'Impozit pe venit de plată',hv:fmt(t),lines:[L('Venit din activitatea operațională',fmt(v.rev)),L('Impozit 4%','− '+fmt(t),'neg'),L('Rămâne după impozit',fmt(v.rev-t),'tot','înainte de cheltuieli')],
-   notes:[['','Regimul de 4% e pentru IMM-urile neînregistrate ca plătitori de TVA.']]};}
-  const p=Math.max(0,v.rev-v.exp),t=p*R.corp;const notes=[];if(v.rev<v.exp)notes.push(['warn','Cheltuielile depășesc veniturile: e pierdere fiscală, deci impozitul e 0. Pierderea se poate reporta în următorii 4 ani.']);
-  notes.push(['',v.reg==='ii'?'La întreprinderea individuală, titularul plătește separat CNAS și CNAM în sumă fixă anuală.':'Pentru 2023–2026, firmele pot amâna plata impozitului până la distribuirea dividendelor.']);
-  return {hl:'Impozit pe venit de plată',hv:fmt(t),lines:[L('Venituri',fmt(v.rev)),L('Cheltuieli deductibile','− '+fmt(v.exp),'neg'),L('Profit impozabil',fmt(p)),L('Impozit 12%','− '+fmt(t),'neg'),L('Profit net',fmt(p-t),'tot')],notes};}},
+{id:'firma',g:1,c:'var(--pink)',name:t('Impozit firmă','Налог фирмы'),desc:t('Regim general, IMM sau II','Общий режим, МСП или ИП'),
+ fields:[sel('reg',t('Regim fiscal','Налоговый режим'),[['g',t('Regim general · 12% din profit','Общий режим · 12% с прибыли')],['i',t('IMM neplătitor de TVA · 4% din venit','МСП без НДС · 4% с дохода')],['ii',t('Întreprindere individuală · 12% din profit','Индивидуальное предприятие · 12% с прибыли')]],'g'),
+  num('rev',t('Venituri anuale','Годовые доходы'),800000),num('exp',t('Cheltuieli deductibile anuale','Вычитаемые расходы за год'),550000,lei,{show:v=>v.reg!=='i'})],
+ run(v){if(v.reg==='i'){const x=v.rev*R.imm;return {hl:t('Impozit pe venit de plată','Налог к уплате'),hv:fmt(x),lines:[L(t('Venit din activitatea operațională','Операционный доход'),fmt(v.rev)),L(t('Impozit 4%','Налог 4%'),'− '+fmt(x),'neg'),L(t('Rămâne după impozit','Остаётся после налога'),fmt(v.rev-x),'tot',t('înainte de cheltuieli','до расходов'))],
+   notes:[['',t('Se plătește trimestrial, până pe 25 a lunii următoare trimestrului. Regimul nu se aplică plătitorilor de TVA.','Платится ежеквартально до 25 числа следующего месяца. Режим не применяется к плательщикам НДС.')]]};}
+  const p=Math.max(0,v.rev-v.exp),x=p*R.corp;const notes=[];if(v.rev<v.exp)notes.push(['warn',t('Cheltuielile depășesc veniturile: pierdere fiscală, impozit 0. Pierderea se reportează în următorii 4 ani.','Расходы превышают доходы: налоговый убыток, налог 0. Убыток переносится на 4 года.')]);
+  notes.push(['',t('Plăți anticipate: 25 martie, 25 iunie, 25 septembrie, 25 decembrie.','Авансовые платежи: 25 марта, 25 июня, 25 сентября, 25 декабря.')]);
+  return {hl:t('Impozit pe venit de plată','Налог к уплате'),hv:fmt(x),lines:[L(t('Venituri','Доходы'),fmt(v.rev)),L(t('Cheltuieli deductibile','Вычитаемые расходы'),'− '+fmt(v.exp),'neg'),L(t('Profit impozabil','Налогооблагаемая прибыль'),fmt(p)),L(t('Impozit 12%','Налог 12%'),'− '+fmt(x),'neg'),L(t('Profit net','Чистая прибыль'),fmt(p-x),'tot')],notes};},
+ learn:[t('Regim general: profit = venituri − cheltuieli deductibile; impozit = 12% din profit.','Общий режим: прибыль = доходы − вычитаемые расходы; налог = 12% прибыли.'),t('IMM fără TVA: 4% direct din venitul operațional, fără scăderea cheltuielilor.','МСП без НДС: 4% прямо с операционного дохода, без вычета расходов.'),t('Când cheltuielile sunt mari, regimul general e de obicei mai avantajos; când sunt mici, 4% poate fi mai bun.','При больших расходах обычно выгоднее общий режим; при малых может быть лучше 4%.')],
+ law:t('Codul fiscal art. 15, 54¹–54⁵, 84','Налоговый кодекс ст. 15, 54¹–54⁵, 84')},
 
-{id:'dividende',g:1,name:'Dividende',desc:'Impozit 6% la sursă',c:'var(--pink)',
- fields:[num('amt','Dividende brute',100000)],
- run(v){const t=v.amt*R.div;return {hl:'Primești în mână',hv:fmt(v.amt-t),lines:[L('Dividende brute',fmt(v.amt)),L('Impozit reținut 6%','− '+fmt(t),'neg'),L('Dividende nete',fmt(v.amt-t),'tot')],
-  notes:[['','Firma reține 6% la plată și îl transferă la buget până la data de 25 a lunii următoare.']]};}},
+{id:'dividende',g:1,c:'var(--pink)',name:t('Dividende','Дивиденды'),desc:t('Impozit 6% la sursă','Налог 6% у источника'),
+ fields:[num('amt',t('Dividende brute','Дивиденды брутто'),100000)],
+ run(v){const x=v.amt*R.div;return {hl:t('Primești în mână','Получите на руки'),hv:fmt(v.amt-x),lines:[L(t('Dividende brute','Дивиденды брутто'),fmt(v.amt)),L(t('Impozit reținut 6%','Удержанный налог 6%'),'− '+fmt(x),'neg'),L(t('Dividende nete','Дивиденды нетто'),fmt(v.amt-x),'tot')],
+  notes:[['',t('Firma reține 6% la plată și îl achită până pe 25 a lunii următoare.','Фирма удерживает 6% при выплате и перечисляет до 25 числа следующего месяца.')]]};},
+ learn:[t('Impozit = dividende × 6%.','Налог = дивиденды × 6%.'),t('Firma e agentul fiscal: reține și plătește impozitul.','Фирма — налоговый агент: удерживает и платит налог.'),t('Pentru persoane juridice rezidente, cota e 0%.','Для юрлиц-резидентов ставка 0%.')],
+ law:t('Codul fiscal art. 90¹','Налоговый кодекс ст. 90¹')},
 
-{id:'pret',g:1,name:'Preț de vânzare',desc:'Cost + adaos + TVA',c:'var(--pink)',
- fields:[seg('m',[['a','Știu adaosul'],['f','Știu prețul final']],'a'),num('cost','Cost de achiziție (fără TVA)',100),
-  num('ad','Adaos comercial',30,'%',{show:v=>v.m==='a'}),num('fin','Preț final dorit (cu TVA)',150,'lei',{show:v=>v.m==='f'}),sel('rate','Cota TVA',VAT_OPTS,'20')],
- run(v){const r=+v.rate/100;const pn=v.m==='a'?v.cost*(1+v.ad/100):v.fin/(1+r);const t=pn*r,pf=pn+t,pr=pn-v.cost;const notes=[];if(pr<0)notes.push(['warn','Prețul e sub cost: vinzi în pierdere.']);
-  return {hl:'Preț final pentru client',hv:fmt(pf),hs:'profit pe bucată: '+fmt(pr),
-   lines:[L('Cost',fmt(v.cost)),L('Adaos comercial',pct(v.cost?pr/v.cost:0),'','profit / cost'),L('Marjă',pct(pn?pr/pn:0),'','profit / preț fără TVA'),L('Preț fără TVA',fmt(pn)),L('TVA '+v.rate+'%','+ '+fmt(t)),L('Preț final',fmt(pf),'tot')],
-   bar:[[v.cost,'var(--blue)','Cost'],[Math.max(0,pr),'var(--green)','Profit'],[t,'var(--pink)','TVA']],notes};}},
+{id:'pret',g:1,c:'var(--pink)',name:t('Preț de vânzare','Цена продажи'),desc:t('Cost + adaos + TVA','Себестоимость + наценка + НДС'),
+ fields:[seg('m',[['a',t('Știu adaosul','Знаю наценку')],['f',t('Știu prețul final','Знаю итоговую цену')]],'a'),num('cost',t('Cost de achiziție (fără TVA)','Закупочная цена (без НДС)'),100),
+  num('ad',t('Adaos comercial','Торговая наценка'),30,'%',{show:v=>v.m==='a'}),num('fin',t('Preț final dorit (cu TVA)','Желаемая цена (с НДС)'),150,lei,{show:v=>v.m==='f'}),sel('rate',t('Cota TVA','Ставка НДС'),VAT(),'20')],
+ run(v){const r=+v.rate/100,pn=v.m==='a'?v.cost*(1+v.ad/100):v.fin/(1+r),x=pn*r,pf=pn+x,pr=pn-v.cost;const notes=[];if(pr<0)notes.push(['warn',t('Prețul e sub cost: vinzi în pierdere.','Цена ниже себестоимости: продажа в убыток.')]);
+  return {hl:t('Preț final pentru client','Итоговая цена для клиента'),hv:fmt(pf),hs:t('profit pe bucată: ','прибыль с единицы: ')+fmt(pr),
+   lines:[L(t('Cost','Себестоимость'),fmt(v.cost)),L(t('Adaos comercial','Наценка'),pct(v.cost?pr/v.cost:0),'',t('profit / cost','прибыль / себестоимость')),L(t('Marjă','Маржа'),pct(pn?pr/pn:0),'',t('profit / preț fără TVA','прибыль / цена без НДС')),L(t('Preț fără TVA','Цена без НДС'),fmt(pn)),L(t('TVA ','НДС ')+v.rate+'%','+ '+fmt(x)),L(t('Preț final','Итоговая цена'),fmt(pf),'tot')],
+   bar:[[v.cost,'var(--blue)',t('Cost','Себестоимость')],[Math.max(0,pr),'var(--green)',t('Profit','Прибыль')],[x,'var(--pink)',t('TVA','НДС')]],notes};},
+ learn:[t('Preț fără TVA = cost × (1 + adaos).','Цена без НДС = себестоимость × (1 + наценка).'),t('Preț final = preț fără TVA × (1 + TVA).','Итоговая цена = цена без НДС × (1 + НДС).'),t('Adaosul se raportează la cost, marja la preț. Adaos 30% înseamnă marjă de doar 23%.','Наценка считается от себестоимости, маржа от цены. Наценка 30% — это маржа лишь 23%.')],
+ law:t('Noțiuni de contabilitate comercială','Основы торгового учёта')},
 
-{id:'prag',g:1,name:'Prag de rentabilitate',desc:'Câte vânzări ca să nu pierzi',c:'var(--pink)',
- fields:[num('fix','Costuri fixe pe lună (chirie, salarii etc.)',30000),num('p','Preț de vânzare pe bucată (fără TVA)',150),num('vc','Cost variabil pe bucată',90),num('tp','Profit dorit pe lună',0)],
- run(v){const m=v.p-v.vc;if(m<=0)return {hl:'Prag de rentabilitate',hv:'imposibil',lines:[L('Marjă pe bucată',fmt(m),'neg')],notes:[['warn','Prețul trebuie să fie mai mare decât costul variabil, altfel fiecare vânzare adaugă pierdere.']]};
+{id:'prag',g:1,c:'var(--pink)',name:t('Prag de rentabilitate','Точка безубыточности'),desc:t('Câte vânzări ca să nu pierzi','Сколько продать, чтобы не терять'),
+ fields:[num('fix',t('Costuri fixe pe lună','Постоянные расходы в месяц'),30000),num('p',t('Preț pe bucată (fără TVA)','Цена за единицу (без НДС)'),150),num('vc',t('Cost variabil pe bucată','Переменные расходы на единицу'),90),num('tp',t('Profit dorit pe lună','Желаемая прибыль в месяц'),0)],
+ run(v){const m=v.p-v.vc;if(m<=0)return {hl:t('Prag de rentabilitate','Точка безубыточности'),hv:t('imposibil','недостижима'),lines:[L(t('Marjă pe bucată','Маржа на единицу'),fmt(m),'neg')],notes:[['warn',t('Prețul trebuie să fie peste costul variabil.','Цена должна быть выше переменных расходов.')]]};
   const u=Math.ceil((v.fix+v.tp)/m),u0=Math.ceil(v.fix/m);
-  return {hl:v.tp>0?'Bucăți de vândut pentru profitul dorit':'Bucăți de vândut pe lună',hv:nr(u)+' buc.',hs:'≈ '+nr(Math.ceil(u/26))+' pe zi (26 zile)',
-   lines:[L('Marjă de contribuție pe bucată',fmt(m),'','preț − cost variabil'),L('Marjă de contribuție',pct(m/v.p)),L('Prag fără profit',nr(u0)+' buc.'),L('Vânzări la prag',fmt(u0*v.p)),L('Vânzări pentru ținta ta',fmt(u*v.p),'tot')]};}},
+  return {hl:v.tp>0?t('Bucăți pentru profitul dorit','Единиц для желаемой прибыли'):t('Bucăți de vândut pe lună','Единиц продать в месяц'),hv:nr(u)+t(' buc.',' шт.'),hs:'≈ '+nr(Math.ceil(u/26))+t(' pe zi (26 zile)',' в день (26 дней)'),
+   lines:[L(t('Marjă de contribuție pe bucată','Маржинальный доход на единицу'),fmt(m)),L(t('Marjă de contribuție','Коэффициент маржи'),pct(m/v.p)),L(t('Prag fără profit','Безубыточность'),nr(u0)+t(' buc.',' шт.')),L(t('Vânzări la prag','Выручка в точке'),fmt(u0*v.p)),L(t('Vânzări pentru ținta ta','Выручка для цели'),fmt(u*v.p),'tot')]};},
+ learn:[t('Marja de contribuție = preț − cost variabil.','Маржинальный доход = цена − переменные расходы.'),t('Prag (bucăți) = costuri fixe / marja de contribuție.','Точка (шт.) = постоянные расходы / маржинальный доход.'),t('Cu profit dorit: (costuri fixe + profit) / marjă.','С желаемой прибылью: (постоянные + прибыль) / маржа.')],
+ law:t('Contabilitate de gestiune','Управленческий учёт')},
 
-{id:'amortizare',g:1,name:'Amortizare',desc:'Mijloace fixe pe ani',c:'var(--pink)',
- fields:[seg('m',[['l','Liniară'],['d','Sold degresiv']],'l'),num('val','Valoarea de intrare',60000),num('res','Valoarea reziduală',5000),num('ani','Durata de utilizare',5,'ani')],
- run(v){const n=Math.max(1,Math.floor(v.ani)),base=Math.max(0,v.val-v.res);let book=v.val;const rows=[];
-  let d1=0;for(let y=1;y<=n;y++){let d;if(v.m==='l')d=base/n;else{const lin=(book-v.res)/(n-y+1);d=y===n?book-v.res:Math.min(Math.max(book*2/n,lin),book-v.res)}d=Math.max(0,d);if(y===1)d1=d;book-=d;rows.push(['Anul '+y,fmt(d),fmt(book)])}
-  return {hl:v.m==='l'?'Amortizare anuală':'Amortizare în primul an',hv:fmt(d1),hs:'lunar în anul 1: '+fmt(d1/12),
-   lines:[L('Valoare amortizabilă',fmt(base),'','intrare − reziduală'),L('Rata anuală',v.m==='l'?pct(1/n):pct(2/n)+' din valoarea rămasă')],
-   table:{h:['An','Amortizare','Valoare rămasă'],r:rows},notes:[['','Metoda degresivă trece automat la liniară când aceasta dă o sumă mai mare. Pentru scopuri fiscale, verifică și categoriile de proprietate din Regulamentul privind evidența și calcularea amortizării.']]};}},
+{id:'amortizare',g:1,c:'var(--pink)',name:t('Amortizare','Амортизация'),desc:t('Mijloace fixe pe ani','Основные средства по годам'),
+ fields:[seg('m',[['l',t('Liniară','Линейная')],['d',t('Sold degresiv','Уменьшаемого остатка')]],'l'),num('val',t('Valoarea de intrare','Первоначальная стоимость'),60000),num('res',t('Valoarea reziduală','Остаточная стоимость'),5000),num('ani',t('Durata de utilizare','Срок использования'),5,t('ani','лет'))],
+ run(v){const n=Math.max(1,Math.floor(v.ani)),base=Math.max(0,v.val-v.res);let book=v.val,d1=0;const rows=[];
+  for(let y=1;y<=n;y++){let d;if(v.m==='l')d=base/n;else{const lin=(book-v.res)/(n-y+1);d=y===n?book-v.res:Math.min(Math.max(book*2/n,lin),book-v.res)}d=Math.max(0,d);if(y===1)d1=d;book-=d;rows.push([t('Anul ','Год ')+y,fmt(d),fmt(book)])}
+  return {hl:v.m==='l'?t('Amortizare anuală','Годовая амортизация'):t('Amortizare în primul an','Амортизация в 1-й год'),hv:fmt(d1),hs:t('lunar în anul 1: ','в месяц в 1-й год: ')+fmt(d1/12),
+   lines:[L(t('Valoare amortizabilă','Амортизируемая стоимость'),fmt(base)),L(t('Rata anuală','Годовая норма'),v.m==='l'?pct(1/n):pct(2/n))],
+   table:{h:[t('An','Год'),t('Amortizare','Амортизация'),t('Valoare rămasă','Остаток')],r:rows}};},
+ learn:[t('Liniară: (valoare de intrare − valoare reziduală) / ani.','Линейная: (первоначальная − остаточная) / годы.'),t('Sold degresiv: rata dublă (2 / ani) aplicată valorii rămase; trece la liniară când aceasta dă mai mult.','Уменьшаемого остатка: двойная норма (2 / годы) от остатка; переход на линейную, когда она даёт больше.'),t('Fiscal, se aplică și regulile categoriilor de proprietate din regulamentul SFS.','Для налогов также действуют категории имущества по регламенту ГНС.')],
+ law:t('SNC „Imobilizări corporale”; Codul fiscal art. 26','НСБУ «Основные средства»; Налоговый кодекс ст. 26')},
 
-/* --- BANI & CREDITE --- */
-{id:'credit',g:2,name:'Credit',desc:'Rată, dobândă, DAE',c:'var(--blue)',
- fields:[seg('t',[['a','Rate egale'],['d','Rate descrescătoare']],'a'),num('P','Suma creditului',100000),num('r','Dobânda anuală',12,'%'),num('n','Termen',36,'luni'),
-  num('com','Comision de acordare (o dată)',1,'%'),num('fee','Comision lunar de administrare',0)],
- run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12;let bal=v.P;const A=annuity(v.P,r,n),rows=[],flows=[v.P*(1-v.com/100)];let ti=0,first=0;
-  for(let k=1;k<=n;k++){const i=bal*r,pr=v.t==='a'?A-i:v.P/n,pay=pr+i;bal=Math.max(0,bal-pr);ti+=i;if(k===1)first=pay;flows.push(-(pay+v.fee));rows.push([k,fmt(pay+v.fee),fmt(pr),fmt(i),fmt(bal)])}
-  const com=v.P*v.com/100,fees=v.fee*n,dae=Math.pow(1+irr(flows),12)-1,tot=v.P+ti+com+fees;
-  return {hl:v.t==='a'?'Rata lunară':'Prima rată (cea mai mare)',hv:fmt(first+v.fee),hs:v.t==='d'?'ultima rată: '+rows[n-1][1]:'',
-   lines:[L('Total dobândă',fmt(ti),'neg'),L('Comisioane',fmt(com+fees),'neg'),L('Total de rambursat',fmt(tot),'tot'),L('Plătești în plus',fmt(tot-v.P),'neg'),L('DAE (dobânda anuală efectivă)',pct(dae),'tot','costul real, cu tot cu comisioane')],
-   bar:[[v.P,'var(--blue)','Suma împrumutată'],[ti,'var(--pink)','Dobândă'],[com+fees,'var(--yellow)','Comisioane']],
-   table:{h:['Luna','Rata','Credit','Dobândă','Sold rămas'],r:rows}};}},
+{id:'antreprenor',g:1,c:'var(--pink)',name:t('Antreprenor independent','Независимый предприниматель'),desc:t('Regim nou 2026 · 15%','Новый режим 2026 · 15%'),
+ fields:[seg('p',[['y',t('Venit anual','Годовой доход')],['m',t('Venit lunar','Месячный доход')]],'m'),num('amt',v=>v.p==='y'?t('Venit anual încasat','Годовой доход'):t('Venit lunar încasat','Месячный доход'),20000)],
+ run(v){const y=v.p==='y'?v.amt:v.amt*12,x=Math.min(y,R.aiLim)*.15+Math.max(0,y-R.aiLim)*.35,k=v.p==='y'?1:1/12,notes=[];
+  if(x*.154<R.aiCnamMin)notes.push(['warn',t('Partea pentru asigurarea medicală e sub minimul anual de 2 527 lei; diferența se achită după încheierea anului.','Медицинская часть ниже годового минимума 2 527 лей; разница доплачивается после окончания года.')]);
+  notes.push(['',t('Doar pentru serviciile din lista art. 10⁴ din Codul fiscal (IT, design, traduceri, foto etc.). SFS calculează suma lunar, o vezi în cabinet până pe 10 și plătești până pe 25.','Только для услуг из перечня ст. 10⁴ НК (IT, дизайн, переводы, фото и др.). ГНС считает сумму ежемесячно, она видна в кабинете до 10 числа, оплата до 25.')]);
+  return {hl:v.p==='y'?t('Impozit unic pe an','Единый налог за год'):t('Impozit unic pe lună','Единый налог в месяц'),hv:fmt(x*k),hs:t('rămân: ','остаётся: ')+fmt((y-x)*k),
+   lines:[L(t('Venit','Доход'),fmt(y*k)),L(t('Impozit unic 15%','Единый налог 15%'),'− '+fmt(x*k),'neg',y>R.aiLim?t('35% pentru partea peste 1,2 mil. lei/an','35% на часть свыше 1,2 млн лей/год'):''),
+    L(t('  din care CNAS (≈53,3%)','  из них CNAS (≈53,3%)'),fmt(x*k*.533)),L(t('  din care CNAM (≈15,4%)','  из них CNAM (≈15,4%)'),fmt(x*k*.154)),L(t('  din care impozit pe venit (≈26,3%)','  из них подоходный (≈26,3%)'),fmt(x*k*.263)),L(t('  din care taxe locale (5%)','  из них местные сборы (5%)'),fmt(x*k*.05)),L(t('Rămâne','Остаётся'),fmt((y-x)*k),'tot')],
+   bar:[[y-x,'var(--green)',t('Rămâne','Остаётся')],[x*.533,'var(--yellow)','CNAS'],[x*.154,'var(--blue)','CNAM'],[x*.313,'var(--pink)',t('Impozit + local','Налог + местные')]],notes};},
+ learn:[t('Impozit unic = 15% din venitul încasat, până la 1 200 000 lei pe an; 35% pentru ce depășește.','Единый налог = 15% дохода до 1 200 000 лей в год; 35% сверх этого.'),t('În cei 15% intră deja CNAS, CNAM, impozitul pe venit și taxele locale.','В 15% уже входят CNAS, CNAM, подоходный налог и местные сборы.'),t('Nu ții contabilitate și nu depui declarații: SFS calculează tot.','Не нужно вести учёт и подавать декларации: ГНС всё считает.')],
+ law:t('Codul fiscal titlul II, art. 10¹–10⁸ (din 1 ianuarie 2026)','Налоговый кодекс, раздел II, ст. 10¹–10⁸ (с 1 января 2026)')},
 
-{id:'depozit',g:2,name:'Depozit bancar',desc:'Cât strângi cu dobândă',c:'var(--blue)',
- fields:[num('S','Suma depusă',50000),num('r','Dobânda anuală',6,'%'),num('n','Termen',12,'luni'),sel('cap','Dobânda',[['c','Capitalizată lunar'],['s','Plătită la final (simplă)']],'c'),
-  num('add','Completare lunară',0),num('tax','Impozit pe dobândă',R.depTax,'%')],
- run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,t=v.tax/100;let bal=v.S,dep=v.S,gi=0,tx=0,acc=0;const rows=[];
-  for(let m=1;m<=n;m++){if(m>1&&v.add){bal+=v.add;dep+=v.add}
-   if(v.cap==='c'){const i=bal*r,x=i*t;gi+=i;tx+=x;bal+=i-x}else{const i=bal*r;gi+=i;acc+=i}
-   rows.push([m,fmt(dep),fmt(gi),fmt(v.cap==='c'?bal:bal+acc*(1-t))])}
-  if(v.cap!=='c'){tx=acc*t;bal+=acc-tx}
-  return {hl:'Suma la final',hv:fmt(bal),hs:'câștig net: '+fmt(gi-tx),
-   lines:[L('Total depus',fmt(dep)),L('Dobândă brută','+ '+fmt(gi),'pos'),L('Impozit '+nr(v.tax)+'%','− '+fmt(tx),'neg','reținut de bancă'),L('Dobândă netă','+ '+fmt(gi-tx),'pos'),L('Suma finală',fmt(bal),'tot')],
-   bar:[[dep,'var(--blue)','Banii tăi'],[gi-tx,'var(--green)','Dobândă netă'],[tx,'var(--pink)','Impozit']],
-   table:{h:['Luna','Depus','Dobândă brută','Sold'],r:rows},notes:[['','În 2026, dobânzile plătite persoanelor fizice se impozitează cu 6% la sursă. Pentru 2027 e propusă cota de 7%.']]};}},
+/* ---------- BANI ---------- */
+{id:'credit',g:2,c:'var(--blue)',name:t('Credit','Кредит'),desc:t('Rată, dobândă, DAE','Платёж, проценты, ЭПС'),
+ fields:[seg('t',[['a',t('Rate egale','Аннуитет')],['d',t('Rate descrescătoare','Дифференцированный')]],'a'),num('P',t('Suma creditului','Сумма кредита'),100000),num('r',t('Dobânda anuală','Годовая ставка'),12,'%'),num('n',t('Termen','Срок'),36,t('luni','мес.')),
+  num('com',t('Comision de acordare (o dată)','Комиссия за выдачу (разово)'),1,'%'),num('fee',t('Comision lunar de administrare','Ежемесячная комиссия'),0)],
+ run(v){const o=loan(v.P,v.r,v.n,v.t,v.com,v.fee);
+  return {hl:v.t==='a'?t('Rata lunară','Ежемесячный платёж'):t('Prima rată (cea mai mare)','Первый платёж (наибольший)'),hv:fmt(o.first),hs:v.t==='d'?t('ultima rată: ','последний платёж: ')+fmt(o.last):'',
+   lines:[L(t('Total dobândă','Всего проценты'),fmt(o.ti),'neg'),L(t('Comisioane','Комиссии'),fmt(o.com+o.fees),'neg'),L(t('Total de rambursat','Всего к возврату'),fmt(o.tot),'tot'),L(t('Plătești în plus','Переплата'),fmt(o.tot-v.P),'neg'),L(t('DAE (dobânda anuală efectivă)','ЭПС (эффективная ставка)'),pct(o.dae),'tot',t('costul real, cu tot cu comisioane','реальная стоимость с комиссиями'))],
+   bar:[[v.P,'var(--blue)',t('Suma împrumutată','Сумма кредита')],[o.ti,'var(--pink)',t('Dobândă','Проценты')],[o.com+o.fees,'var(--yellow)',t('Comisioane','Комиссии')]],
+   table:{h:[t('Luna','Мес.'),t('Rata','Платёж'),t('Credit','Долг'),t('Dobândă','Проценты'),t('Sold','Остаток')],r:o.rows}};},
+ learn:[t('Rate egale (anuitate): A = S × r / (1 − (1 + r)^−n), unde r = dobânda anuală / 12.','Аннуитет: A = S × r / (1 − (1 + r)^−n), где r = годовая ставка / 12.'),t('Rate descrescătoare: credit egal în fiecare lună + dobânda pe soldul rămas.','Дифференцированный: равная часть долга + проценты на остаток.'),t('DAE include comisioanele și arată costul real anual. Compară creditele după DAE, nu după dobândă.','ЭПС включает комиссии и показывает реальную годовую стоимость. Сравнивайте кредиты по ЭПС, а не по ставке.')],
+ law:t('Legea nr. 202/2013 privind contractele de credit pentru consumatori','Закон № 202/2013 о договорах потребительского кредита')},
 
-{id:'vms',g:2,name:'Titluri de stat',desc:'Bonuri și obligațiuni de stat',c:'var(--blue)',
- fields:[seg('t',[['b','Bonuri de trezorerie'],['o','Obligațiuni de stat']],'b'),
-  num('N','Valoarea nominală totală',10000),num('y','Randament anual',7,'%',{show:v=>v.t==='b'}),sel('d','Termen',[['91','91 de zile'],['182','182 de zile'],['364','364 de zile']],'182',{show:v=>v.t==='b'}),
-  num('c','Rata cuponului',8,'%',{show:v=>v.t==='o'}),sel('yr','Termen',[['2','2 ani'],['3','3 ani'],['5','5 ani']],'3',{show:v=>v.t==='o'}),sel('f','Plata cuponului',[['2','La 6 luni'],['1','Anual']],'2',{show:v=>v.t==='o'}),
-  num('tax','Impozit pe venit',0,'%'),num('dr','Dobânda la depozit, pentru comparație',6,'%')],
- run(v){const t=v.tax/100;if(v.t==='b'){const d=+v.d,price=v.N/(1+v.y/100*d/365),g=v.N-price,net=g*(1-t),dep=price*v.dr/100*d/365*(1-R.depTax/100);
-   return {hl:'Câștig net',hv:fmt(net),hs:'plătești '+fmt(price)+', primești '+fmt(v.N),
-    lines:[L('Preț de cumpărare (cu discount)',fmt(price)),L('Valoare la scadență',fmt(v.N)),L('Câștig brut','+ '+fmt(g),'pos'),L('Impozit','− '+fmt(g*t),'neg'),L('Câștig net','+ '+fmt(net),'tot'),L('Același ban la depozit, după impozit','+ '+fmt(dep),net>=dep?'':'pos',(net>=dep?'titlurile câștigă cu ':'depozitul câștigă cu ')+fmt(Math.abs(net-dep)))],
-    notes:[['','Bonurile de trezorerie se cumpără sub valoarea nominală și primești valoarea întreagă la scadență. Câmpul de impozit e editabil: verifică regimul fiscal actual al venitului din titluri de stat.']]};}
-  const yr=+v.yr,f=+v.f,per=v.N*v.c/100/f,cnt=yr*f,g=per*cnt,net=g*(1-t),dep=v.N*(Math.pow(1+v.dr/100/12,yr*12)-1)*(1-R.depTax/100);const rows=[];for(let k=1;k<=cnt;k++)rows.push([k,(k/f).toLocaleString('ro-MD')+' ani',fmt(per*(1-t))]);
-  return {hl:'Total cupoane nete',hv:fmt(net),hs:'+ îți primești înapoi '+fmt(v.N),
-   lines:[L('Plată cupon',fmt(per),'',f===2?'la fiecare 6 luni':'o dată pe an'),L('Număr de plăți',nr(cnt)),L('Cupoane brute','+ '+fmt(g),'pos'),L('Impozit','− '+fmt(g*t),'neg'),L('Total încasat la final',fmt(v.N+net),'tot'),L('Depozit capitalizat, după impozit','+ '+fmt(dep),'',(net>=dep?'obligațiunile câștigă cu ':'depozitul câștigă cu ')+fmt(Math.abs(net-dep)))],
-   table:{h:['Plata','Când','Cupon net'],r:rows},notes:[['','Câmpul de impozit e editabil: verifică regimul fiscal actual al venitului din titluri de stat.']]};}},
+{id:'compara',g:2,c:'var(--blue)',name:t('Compară credite','Сравнить кредиты'),desc:t('Care e mai ieftin','Какой дешевле'),
+ fields:[num('P',t('Suma creditului','Сумма кредита'),100000),num('n',t('Termen','Срок'),36,t('luni','мес.')),
+  sub('sa',t('Oferta A','Предложение A')),num('ra',t('A · dobânda anuală','A · ставка'),11,'%'),num('ca',t('A · comision de acordare','A · комиссия за выдачу'),3,'%'),num('fa',t('A · comision lunar','A · ежемесячная комиссия'),0),
+  sub('sb',t('Oferta B','Предложение B')),num('rb',t('B · dobânda anuală','B · ставка'),12.5,'%'),num('cb',t('B · comision de acordare','B · комиссия за выдачу'),0,'%'),num('fb',t('B · comision lunar','B · ежемесячная комиссия'),0)],
+ run(v){const a=loan(v.P,v.ra,v.n,'a',v.ca,v.fa),b=loan(v.P,v.rb,v.n,'a',v.cb,v.fb),w=a.tot<=b.tot?'A':'B',d=Math.abs(a.tot-b.tot);
+  return {hl:t('Mai ieftină e oferta','Дешевле предложение'),hv:w,hs:t('economisești ','экономия ')+fmt(d),
+   lines:[L('A · '+t('rata lunară','платёж'),fmt(a.first)),L('A · DAE',pct(a.dae)),L('A · '+t('total de plată','всего к оплате'),fmt(a.tot),w==='A'?'tot':''),L('B · '+t('rata lunară','платёж'),fmt(b.first)),L('B · DAE',pct(b.dae)),L('B · '+t('total de plată','всего к оплате'),fmt(b.tot),w==='B'?'tot':'')],
+   notes:[['ok',t('Oferta ','Предложение ')+w+t(' costă cu ',' дешевле на ')+fmt(d)+t(' mai puțin în total.',' в сумме.')],['',t('O dobândă mai mică nu înseamnă automat un credit mai ieftin: comisioanele pot schimba totul. Uită-te la DAE.','Меньшая ставка не всегда значит более дешёвый кредит: комиссии меняют картину. Смотрите на ЭПС.')]]};},
+ learn:[t('Pentru fiecare ofertă se calculează rata, totalul plătit și DAE.','Для каждого предложения считаются платёж, итоговая сумма и ЭПС.'),t('Câștigă oferta cu totalul de plată mai mic.','Выигрывает предложение с меньшей итоговой суммой.'),t('DAE e indicatorul oficial pentru comparare.','ЭПС — официальный показатель для сравнения.')],
+ law:t('Legea nr. 202/2013','Закон № 202/2013')},
 
-{id:'inflatie',g:2,name:'Inflație',desc:'Cât valorează banii în timp',c:'var(--blue)',
- fields:[num('S','Suma de azi',10000),num('i','Inflația anuală estimată',5,'%'),num('n','Peste câți ani',5,'ani')],
- run(v){const n=Math.max(1,Math.floor(v.n)),q=1+v.i/100,real=v.S/Math.pow(q,n),need=v.S*Math.pow(q,n);const rows=[];for(let y=1;y<=n;y++)rows.push(['Anul '+y,fmt(v.S/Math.pow(q,y)),fmt(v.S*Math.pow(q,y))]);
-  return {hl:'Puterea de cumpărare peste '+n+' ani',hv:fmt(real),hs:'pierzi '+pct(1-real/v.S)+' din valoare',
-   lines:[L('Suma de azi',fmt(v.S)),L('Valoare reală peste '+n+' ani',fmt(real),'neg','dacă banii stau „la saltea”'),L('Ca să cumperi la fel atunci, îți trebuie',fmt(need),'tot')],
-   table:{h:['An','Valoare reală','Necesar nominal'],r:rows},notes:[['','Ca să nu pierzi bani, randamentul după impozit al economiilor (depozit, titluri de stat) trebuie să fie mai mare decât inflația.']]};}},
+{id:'ipotecar',g:2,c:'var(--blue)',name:t('Credit ipotecar','Ипотека'),desc:t('Casă, Prima Casă, cât îți permiți','Жильё, «Первый дом», что по силам'),
+ fields:[seg('pr',[['b',t('Credit bancar','Банковский кредит')],['p',t('Prima Casă','Первый дом')]],'b'),num('price',t('Prețul locuinței','Цена жилья'),1200000),num('av',t('Avans','Первый взнос'),20,'%'),num('y',t('Termen','Срок'),25,t('ani','лет')),num('r',t('Dobânda anuală','Годовая ставка'),9,'%'),num('inc',t('Venitul net lunar al familiei','Чистый месячный доход семьи'),30000)],
+ run(v){const P=v.price*(1-v.av/100),n=Math.max(1,Math.round(v.y*12)),r=v.r/100/12,A=annuity(P,r,n),ratio=v.inc?A/v.inc:0,maxLoan=r?v.inc*.4*(1-Math.pow(1+r,-n))/r:v.inc*.4*n;const notes=[];
+  notes.push([ratio<=.4?'ok':ratio<=.5?'':'warn',ratio<=.4?t('Rata e până la 40% din venit: confortabil.','Платёж до 40% дохода: комфортно.'):ratio<=.5?t('Rata e între 40% și 50% din venit: buget strâns.','Платёж 40–50% дохода: бюджет напряжённый.'):t('Rata depășește 50% din venit: risc mare. Băncile pot refuza.','Платёж больше 50% дохода: высокий риск. Банк может отказать.')]);
+  if(v.pr==='p'){notes.push(['',t('Prima Casă: avans de la 5% (0% în unele cazuri, Prima Casă Plus), locuință de cel mult 2,5 mil. lei, garanția statului 50%, termen până la 30 de ani, dobândă plafonată. Compensațiile nu mai primesc cereri noi din aprilie 2026.','«Первый дом»: взнос от 5% (0% в отдельных случаях, Prima Casă Plus), жильё до 2,5 млн лей, госгарантия 50%, срок до 30 лет, ставка ограничена. Компенсации не принимают новые заявки с апреля 2026.')]);if(v.price>2500000)notes.push(['warn',t('Prețul depășește plafonul de 2,5 mil. lei al programului.','Цена выше лимита программы 2,5 млн лей.')]);if(v.av<5)notes.push(['warn',t('Avansul minim în programul de bază e 5%.','Минимальный взнос в базовой программе 5%.')])}
+  return {hl:t('Rata lunară','Ежемесячный платёж'),hv:fmt(A),hs:pct(ratio)+t(' din venitul familiei',' от дохода семьи'),
+   lines:[L(t('Avans','Первый взнос'),fmt(v.price-P)),L(t('Suma creditului','Сумма кредита'),fmt(P)),L(t('Total dobândă','Всего проценты'),fmt(A*n-P),'neg'),L(t('Total plătit băncii','Всего банку'),fmt(A*n),'tot'),L(t('Credit maxim cu rata la 40% din venit','Макс. кредит при платеже 40% дохода'),fmt(maxLoan),'pos')],
+   bar:[[P,'var(--blue)',t('Credit','Кредит')],[A*n-P,'var(--pink)',t('Dobândă','Проценты')]],notes};},
+ learn:[t('Suma creditului = preț − avans.','Сумма кредита = цена − взнос.'),t('Rata se calculează ca anuitate pe termenul în luni.','Платёж считается как аннуитет на срок в месяцах.'),t('Regula prudentă: rata să nu treacă de 40% din venitul net al familiei.','Осторожное правило: платёж не выше 40% чистого дохода семьи.')],
+ law:t('Programul de stat „Prima Casă” (HG nr. 202/2018, cu modificări)','Госпрограмма «Prima Casă» (ПП № 202/2018 с изменениями)')},
 
-{id:'leasing',g:2,name:'Leasing auto',desc:'Avans, rată și cost total',c:'var(--blue)',
- fields:[num('pr','Prețul mașinii',300000),num('av','Avans',20,'%'),num('n','Termen',48,'luni'),num('r','Dobânda anuală',10,'%'),num('com','Comision de acordare',1,'%'),num('rv','Valoare reziduală (plătită la final)',10,'%')],
- run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,adv=v.pr*v.av/100,F=v.pr-adv,B=v.pr*v.rv/100,com=F*v.com/100;
-  const pay=r?(F-B/Math.pow(1+r,n))*r/(1-Math.pow(1+r,-n)):(F-B)/n,tot=adv+pay*n+B+com;
-  return {hl:'Rata lunară',hv:fmt(pay),hs:'avans: '+fmt(adv),
-   lines:[L('Suma finanțată',fmt(F)),L('Avans',fmt(adv)),L('Rate lunare ('+n+')',fmt(pay*n)),L('Valoare reziduală la final',fmt(B)),L('Comision',fmt(com)),L('Cost total',fmt(tot),'tot'),L('Plătești peste prețul mașinii',fmt(tot-v.pr),'neg')],
-   bar:[[v.pr,'var(--blue)','Prețul mașinii'],[tot-v.pr-com,'var(--pink)','Dobândă'],[com,'var(--yellow)','Comision']],
-   notes:[['','Mai adaugă asigurarea CASCO și RCA, care de obicei sunt obligatorii în leasing și nu sunt incluse aici.']]};}}
+{id:'depozit',g:2,c:'var(--blue)',name:t('Depozit bancar','Банковский депозит'),desc:t('Cât strângi cu dobândă','Сколько накопите с процентами'),
+ fields:[num('S',t('Suma depusă','Сумма вклада'),50000),num('r',t('Dobânda anuală','Годовая ставка'),6,'%'),num('n',t('Termen','Срок'),12,t('luni','мес.')),sel('cap',t('Dobânda','Проценты'),[['c',t('Capitalizată lunar','С ежемесячной капитализацией')],['s',t('Plătită la final (simplă)','В конце срока (простые)')]],'c'),
+  num('add',t('Completare lunară','Ежемесячное пополнение'),0),num('tax',t('Impozit pe dobândă','Налог на проценты'),R.depTax,'%')],
+ run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,tx0=v.tax/100;let bal=v.S,dep=v.S,gi=0,tx=0,acc=0;const rows=[];
+  for(let m=1;m<=n;m++){if(m>1&&v.add){bal+=v.add;dep+=v.add}if(v.cap==='c'){const i=bal*r,x=i*tx0;gi+=i;tx+=x;bal+=i-x}else{const i=bal*r;gi+=i;acc+=i}rows.push([m,fmt(dep),fmt(gi),fmt(v.cap==='c'?bal:bal+acc*(1-tx0))])}
+  if(v.cap!=='c'){tx=acc*tx0;bal+=acc-tx}
+  return {hl:t('Suma la final','Итоговая сумма'),hv:fmt(bal),hs:t('câștig net: ','чистый доход: ')+fmt(gi-tx),
+   lines:[L(t('Total depus','Всего внесено'),fmt(dep)),L(t('Dobândă brută','Проценты брутто'),'+ '+fmt(gi),'pos'),L(t('Impozit ','Налог ')+nr(v.tax)+'%','− '+fmt(tx),'neg',t('reținut de bancă','удерживает банк')),L(t('Dobândă netă','Проценты нетто'),'+ '+fmt(gi-tx),'pos'),L(t('Suma finală','Итоговая сумма'),fmt(bal),'tot')],
+   bar:[[dep,'var(--blue)',t('Banii tăi','Ваши деньги')],[gi-tx,'var(--green)',t('Dobândă netă','Проценты нетто')],[tx,'var(--pink)',t('Impozit','Налог')]],
+   table:{h:[t('Luna','Мес.'),t('Depus','Внесено'),t('Dobândă brută','Проценты'),t('Sold','Остаток')],r:rows}};},
+ learn:[t('Dobânda lunară = sold × dobânda anuală / 12.','Проценты за месяц = остаток × годовая ставка / 12.'),t('Capitalizat: dobânda se adaugă la sold și produce la rândul ei dobândă.','Капитализация: проценты добавляются к остатку и тоже приносят доход.'),t('În 2026 banca reține impozit de 6% din dobândă (7% propus pentru 2027).','В 2026 банк удерживает 6% налога с процентов (на 2027 предложено 7%).')],
+ law:t('Codul fiscal art. 90','Налоговый кодекс ст. 90')},
+
+{id:'economii',g:2,c:'var(--blue)',name:t('Obiectiv de economii','Цель накоплений'),desc:t('Cât pui deoparte lunar','Сколько откладывать в месяц'),
+ fields:[num('goal',t('Suma dorită','Желаемая сумма'),50000),num('y',t('În câți ani','За сколько лет'),2,t('ani','лет')),num('have',t('Am deja','Уже есть'),5000),num('r',t('Dobânda anuală la depozit','Ставка по депозиту'),6,'%'),num('tax',t('Impozit pe dobândă','Налог на проценты'),R.depTax,'%')],
+ run(v){const n=Math.max(1,Math.round(v.y*12)),r=v.r/100/12*(1-v.tax/100),g=Math.pow(1+r,n),fvHave=v.have*g,need=Math.max(0,v.goal-fvHave),P=r?need*r/(g-1):need/n;const rows=[];let bal=v.have;
+  for(let m=1;m<=n;m++){bal=bal*(1+r)+P;if(m%12===0||m===n)rows.push([t('Luna ','Мес. ')+m,fmt(v.have+P*m),fmt(bal)])}
+  return {hl:t('Pune deoparte în fiecare lună','Откладывайте каждый месяц'),hv:fmt(P),hs:n+t(' luni',' мес.'),
+   lines:[L(t('Contribuțiile tale','Ваши взносы'),fmt(P*n)),L(t('Banii pe care îi ai deja','Уже имеющиеся'),fmt(v.have)),L(t('Dobândă netă câștigată','Чистые проценты'),'+ '+fmt(v.goal-P*n-v.have),'pos'),L(t('Ajungi la','Получится'),fmt(v.goal),'tot'),L(t('Fără dobândă ai pune','Без процентов нужно'),fmt(Math.max(0,v.goal-v.have)/n),'',t('pe lună','в месяц'))],
+   table:{h:[t('Moment','Момент'),t('Depus total','Внесено'),t('Sold','Остаток')],r:rows}};},
+ learn:[t('Banii pe care îi ai cresc singuri cu dobânda netă până la termen.','Имеющиеся деньги растут сами с чистыми процентами до конца срока.'),t('Diferența până la obiectiv se acoperă cu depuneri lunare egale.','Разница до цели покрывается равными ежемесячными взносами.'),t('Formula: P = rest × r / ((1 + r)^n − 1), cu r = dobânda netă lunară.','Формула: P = остаток × r / ((1 + r)^n − 1), где r — чистая месячная ставка.')],
+ law:t('Matematică financiară: valoarea viitoare a unei anuități','Финансовая математика: будущая стоимость аннуитета')},
+
+{id:'vms',g:2,c:'var(--blue)',name:t('Titluri de stat','Гособлигации'),desc:t('Bonuri și obligațiuni','Казначейские векселя и облигации'),
+ fields:[seg('t',[['b',t('Bonuri de trezorerie','Казначейские векселя')],['o',t('Obligațiuni de stat','Гособлигации')]],'b'),
+  num('N',t('Valoarea nominală totală','Номинальная стоимость'),10000),num('y',t('Randament anual','Годовая доходность'),7,'%',{show:v=>v.t==='b'}),sel('d',t('Termen','Срок'),[['91',t('91 de zile','91 день')],['182',t('182 de zile','182 дня')],['364',t('364 de zile','364 дня')]],'182',{show:v=>v.t==='b'}),
+  num('c',t('Rata cuponului','Ставка купона'),8,'%',{show:v=>v.t==='o'}),sel('yr',t('Termen','Срок'),[['2',t('2 ani','2 года')],['3',t('3 ani','3 года')],['5',t('5 ani','5 лет')]],'3',{show:v=>v.t==='o'}),sel('f',t('Plata cuponului','Выплата купона'),[['2',t('La 6 luni','Раз в 6 месяцев')],['1',t('Anual','Ежегодно')]],'2',{show:v=>v.t==='o'}),
+  num('tax',t('Impozit pe venit','Налог на доход'),0,'%'),num('dr',t('Dobânda la depozit, pentru comparație','Ставка депозита для сравнения'),6,'%')],
+ run(v){const tx=v.tax/100;if(v.t==='b'){const d=+v.d,price=v.N/(1+v.y/100*d/365),g=v.N-price,net=g*(1-tx),dep=price*v.dr/100*d/365*(1-R.depTax/100);
+   return {hl:t('Câștig net','Чистый доход'),hv:fmt(net),hs:t('plătești ','платите ')+fmt(price)+t(', primești ',', получаете ')+fmt(v.N),
+    lines:[L(t('Preț de cumpărare','Цена покупки'),fmt(price)),L(t('Valoare la scadență','Сумма к погашению'),fmt(v.N)),L(t('Câștig brut','Доход брутто'),'+ '+fmt(g),'pos'),L(t('Impozit','Налог'),'− '+fmt(g*tx),'neg'),L(t('Câștig net','Чистый доход'),'+ '+fmt(net),'tot'),L(t('Aceiași bani la depozit','Те же деньги на депозите'),'+ '+fmt(dep),'',(net>=dep?t('titlurile câștigă cu ','облигации выгоднее на '):t('depozitul câștigă cu ','депозит выгоднее на '))+fmt(Math.abs(net-dep)))],
+    notes:[['',t('Câmpul de impozit e editabil: verifică regimul fiscal actual al venitului din titluri de stat.','Поле налога можно менять: уточните текущий налоговый режим дохода по гособлигациям.')]]};}
+  const yr=+v.yr,f=+v.f,per=v.N*v.c/100/f,cnt=yr*f,g=per*cnt,net=g*(1-tx),dep=v.N*(Math.pow(1+v.dr/100/12,yr*12)-1)*(1-R.depTax/100),rows=[];for(let k=1;k<=cnt;k++)rows.push([k,nr(k/f)+t(' ani',' г.'),fmt(per*(1-tx))]);
+  return {hl:t('Total cupoane nete','Всего купонов нетто'),hv:fmt(net),hs:t('+ îți primești înapoi ','+ возврат ')+fmt(v.N),
+   lines:[L(t('Plată cupon','Купон'),fmt(per)),L(t('Număr de plăți','Число выплат'),nr(cnt)),L(t('Cupoane brute','Купоны брутто'),'+ '+fmt(g),'pos'),L(t('Impozit','Налог'),'− '+fmt(g*tx),'neg'),L(t('Total încasat','Всего получите'),fmt(v.N+net),'tot'),L(t('Depozit capitalizat, după impozit','Депозит с капитализацией, после налога'),'+ '+fmt(dep),'',(net>=dep?t('obligațiunile câștigă cu ','облигации выгоднее на '):t('depozitul câștigă cu ','депозит выгоднее на '))+fmt(Math.abs(net-dep)))],
+   table:{h:[t('Plata','Выплата'),t('Când','Когда'),t('Cupon net','Купон нетто')],r:rows}};},
+ learn:[t('Bonurile se cumpără cu discount: preț = nominal / (1 + randament × zile / 365).','Векселя покупаются с дисконтом: цена = номинал / (1 + доходность × дни / 365).'),t('La scadență primești valoarea nominală întreagă; diferența e câștigul.','При погашении получаете полный номинал; разница — доход.'),t('Obligațiunile plătesc cupoane periodice și returnează nominalul la final.','Облигации платят купоны и возвращают номинал в конце.')],
+ law:t('Ministerul Finanțelor, licitații VMS; Regulamentul BNM','Минфин, аукционы ГЦБ; Регламент НБМ')},
+
+{id:'inflatie',g:2,c:'var(--blue)',name:t('Inflație','Инфляция'),desc:t('Cât valorează banii în timp','Сколько стоят деньги со временем'),
+ fields:[num('S',t('Suma de azi','Сумма сегодня'),10000),num('i',t('Inflația anuală estimată','Ожидаемая инфляция в год'),5,'%'),num('n',t('Peste câți ani','Через сколько лет'),5,t('ani','лет'))],
+ run(v){const n=Math.max(1,Math.floor(v.n)),q=1+v.i/100,real=v.S/Math.pow(q,n),need=v.S*Math.pow(q,n),rows=[];for(let y=1;y<=n;y++)rows.push([t('Anul ','Год ')+y,fmt(v.S/Math.pow(q,y)),fmt(v.S*Math.pow(q,y))]);
+  return {hl:t('Puterea de cumpărare peste ','Покупательная способность через ')+n+t(' ani',' лет'),hv:fmt(real),hs:t('pierzi ','теряете ')+pct(1-real/(v.S||1))+t(' din valoare',' стоимости'),
+   lines:[L(t('Suma de azi','Сумма сегодня'),fmt(v.S)),L(t('Valoare reală','Реальная стоимость'),fmt(real),'neg',t('dacă banii stau „la saltea”','если деньги лежат «под матрасом»')),L(t('Necesar atunci pentru același coș','Нужно тогда для той же корзины'),fmt(need),'tot')],
+   table:{h:[t('An','Год'),t('Valoare reală','Реальная'),t('Necesar nominal','Номинал')],r:rows}};},
+ learn:[t('Valoare reală = suma / (1 + inflație)^ani.','Реальная стоимость = сумма / (1 + инфляция)^лет.'),t('Necesar nominal = suma × (1 + inflație)^ani.','Номинальная потребность = сумма × (1 + инфляция)^лет.'),t('Economiile trebuie să aducă un randament net peste inflație.','Сбережения должны приносить чистую доходность выше инфляции.')],
+ law:t('BNM, obiectivul de inflație 5% ± 1,5 p.p.','НБМ, цель по инфляции 5% ± 1,5 п.п.')},
+
+{id:'leasing',g:2,c:'var(--blue)',name:t('Leasing auto','Автолизинг'),desc:t('Avans, rată și cost total','Взнос, платёж и полная стоимость'),
+ fields:[num('pr',t('Prețul mașinii','Цена автомобиля'),300000),num('av',t('Avans','Первый взнос'),20,'%'),num('n',t('Termen','Срок'),48,t('luni','мес.')),num('r',t('Dobânda anuală','Годовая ставка'),10,'%'),num('com',t('Comision de acordare','Комиссия за выдачу'),1,'%'),num('rv',t('Valoare reziduală (la final)','Остаточная стоимость (в конце)'),10,'%')],
+ run(v){const n=Math.max(1,Math.floor(v.n)),r=v.r/100/12,adv=v.pr*v.av/100,F=v.pr-adv,B=v.pr*v.rv/100,com=F*v.com/100,pay=r?(F-B/Math.pow(1+r,n))*r/(1-Math.pow(1+r,-n)):(F-B)/n,tot=adv+pay*n+B+com;
+  return {hl:t('Rata lunară','Ежемесячный платёж'),hv:fmt(pay),hs:t('avans: ','взнос: ')+fmt(adv),
+   lines:[L(t('Suma finanțată','Финансируемая сумма'),fmt(F)),L(t('Rate lunare','Ежемесячные платежи'),fmt(pay*n),'',n+' × '+fmt(pay)),L(t('Valoare reziduală','Остаточная стоимость'),fmt(B)),L(t('Comision','Комиссия'),fmt(com)),L(t('Cost total','Полная стоимость'),fmt(tot),'tot'),L(t('Plătești peste preț','Переплата'),fmt(tot-v.pr),'neg')],
+   bar:[[v.pr,'var(--blue)',t('Prețul mașinii','Цена авто')],[tot-v.pr-com,'var(--pink)',t('Dobândă','Проценты')],[com,'var(--yellow)',t('Comision','Комиссия')]],
+   notes:[['',t('Adaugă CASCO și RCA, de obicei obligatorii în leasing.','Добавьте КАСКО и ОСАГО, обычно обязательные при лизинге.')]]};},
+ learn:[t('Suma finanțată = preț − avans.','Финансируемая сумма = цена − взнос.'),t('Valoarea reziduală se plătește la final, așa că ratele lunare sunt mai mici.','Остаточная стоимость платится в конце, поэтому платежи меньше.'),t('Rata = (finanțat − reziduală actualizată) × r / (1 − (1 + r)^−n).','Платёж = (финансирование − дисконтированный остаток) × r / (1 − (1 + r)^−n).')],
+ law:t('Legea nr. 59/2005 privind leasingul','Закон № 59/2005 о лизинге')},
+
+{id:'valuta',g:2,c:'var(--blue)',name:t('Convertor valutar','Конвертер валют'),desc:t('MDL, EUR, USD, RON, UAH','MDL, EUR, USD, RON, UAH'),
+ fields:[num('amt',t('Suma','Сумма'),100,''),sel('from',t('Din','Из'),[['EUR','EUR · euro'],['USD','USD · dolar'],['RON','RON · leu românesc'],['UAH','UAH · grivnă'],['MDL','MDL · leu moldovenesc']],'EUR'),
+  sel('to',t('În','В'),[['MDL','MDL · leu moldovenesc'],['EUR','EUR · euro'],['USD','USD · dolar'],['RON','RON · leu românesc'],['UAH','UAH · grivnă']],'MDL'),
+  sub('rh',t('Cursuri (lei pentru 1 unitate)','Курсы (лей за 1 единицу)')),num('eur','1 EUR',19.6,'MDL'),num('usd','1 USD',17.1,'MDL'),num('ron','1 RON',3.85,'MDL'),num('uah','1 UAH',0.41,'MDL')],
+ run(v){const rt={MDL:1,EUR:v.eur,USD:v.usd,RON:v.ron,UAH:v.uah},mdl=v.amt*(rt[v.from]||0),out=rt[v.to]?mdl/rt[v.to]:0,rows=Object.keys(rt).filter(k=>k!==v.from).map(k=>[k,fx(rt[k]?mdl/rt[k]:0,k)]);
+  return {hl:fx(v.amt,v.from)+' =',hv:fx(out,v.to),hs:'1 '+v.from+' = '+fx(rt[v.to]?(rt[v.from]||0)/rt[v.to]:0,v.to),
+   lines:[L(t('În lei moldovenești','В молдавских леях'),fx(mdl,'MDL'),'tot')],table:{h:[t('Valută','Валюта'),t('Suma','Сумма')],r:rows},
+   notes:[['warn',t('Cursurile sunt exemple. Introdu cursul oficial al zilei de pe bnm.md sau cursul băncii tale.','Курсы приведены для примера. Введите официальный курс дня с bnm.md или курс вашего банка.')]]};},
+ learn:[t('Totul trece prin lei: suma × cursul valutei de origine = lei.','Всё считается через леи: сумма × курс исходной валюты = леи.'),t('Lei / cursul valutei de destinație = rezultatul.','Леи / курс целевой валюты = результат.'),t('BNM publică zilnic cursul oficial; băncile au cursuri de cumpărare și vânzare diferite.','НБМ ежедневно публикует официальный курс; у банков свои курсы покупки и продажи.')],
+ law:t('Cursul oficial al BNM','Официальный курс НБМ')}
+];}
+
+/* ================= Calendar fiscal ================= */
+function calendarItems(year){const it=[],M=(m,d,ti,de,who)=>it.push({date:new Date(year,m-1,d),ti,de,who});
+ for(let m=1;m<=12;m++){
+  M(m,10,t('Antreprenor independent: suma de plată apare în cabinet','Независимый предприниматель: сумма к оплате в кабинете'),t('SFS calculează impozitul unic pentru luna precedentă.','ГНС рассчитывает единый налог за прошлый месяц.'),t('Antreprenori','Предприниматели'));
+  M(m,25,t('Salarii: IPC21 + plata impozitului, CNAS și CNAM','Зарплаты: IPC21 + уплата налога, CNAS и CNAM'),t('Raportarea și plata pentru luna precedentă.','Отчёт и оплата за прошлый месяц.'),t('Angajatori','Работодатели'));
+  M(m,25,t('Declarația și plata TVA','Декларация и уплата НДС'),t('Pentru luna precedentă.','За прошлый месяц.'),t('Plătitori TVA','Плательщики НДС'));
+  M(m,25,t('Impozitul reținut din dividende','Налог, удержанный с дивидендов'),t('Dacă ai plătit dividende luna trecută.','Если в прошлом месяце выплачивались дивиденды.'),t('Firme','Фирмы'));
+  M(m,25,t('Antreprenor independent: plata impozitului unic','Независимый предприниматель: уплата единого налога'),'',t('Antreprenori','Предприниматели'));
+ }
+ [3,6,9,12].forEach(m=>M(m,25,t('Plată anticipată a impozitului pe venit','Авансовый платёж подоходного налога'),t('Un sfert din impozitul estimat pe anul curent.','Четверть ожидаемого налога за текущий год.'),t('Regim general','Общий режим')));
+ [1,4,7,10].forEach(m=>M(m,25,t('IMM 4%: plata pentru trimestrul precedent','МСП 4%: оплата за прошлый квартал'),'',t('IMM fără TVA','МСП без НДС')));
+ [1,7].forEach(m=>M(m,25,t('Taxe locale pentru semestrul precedent','Местные сборы за прошлое полугодие'),'',t('Firme','Фирмы')));
+ M(3,25,t('Declarația anuală privind impozitul pe venit','Годовая декларация по подоходному налогу'),t('Pentru anul precedent, la firmele cu an calendaristic.','За прошлый год, для фирм с календарным годом.'),t('Firme','Фирмы'));
+ M(3,31,t('Ultima zi pentru polița CNAM în sumă fixă','Последний день для полиса CNAM фиксированной суммы'),t('12 636 lei (2 527 lei cu reducere). Din 1 aprilie, penalități.','12 636 лей (2 527 со скидкой). С 1 апреля пени.'),t('Persoane fizice','Физлица'));
+ M(4,30,t('Declarația persoanelor fizice (CET18)','Декларация физических лиц (CET18)'),t('Dacă ai venituri neimpozitate la sursă.','Если были доходы, не обложенные у источника.'),t('Persoane fizice','Физлица'));
+ M(4,30,t('Situațiile financiare anuale','Годовая финансовая отчётность'),t('În 120 de zile de la încheierea anului.','В течение 120 дней после окончания года.'),t('Firme','Фирмы'));
+ M(6,30,t('Impozitul pe imobile cu reducere de 15%','Налог на недвижимость со скидкой 15%'),t('Pentru persoanele fizice care plătesc integral până la această dată.','Для физлиц, оплативших полностью до этой даты.'),t('Persoane fizice','Физлица'));
+ M(10,15,t('Termenul final pentru impozitul pe imobile','Последний срок налога на недвижимость'),t('Persoane fizice.','Физлица.'),t('Persoane fizice','Физлица'));
+ M(12,25,t('Impozitul pe avere (0,8%)','Налог на имущество (0,8%)'),t('Pentru proprietățile mari care intră sub acest impozit.','Для крупной недвижимости, подпадающей под этот налог.'),t('Persoane fizice','Физлица'));
+ return it;}
+function calView(){
+  document.title=t('Calendar fiscal','Налоговый календарь')+' · Calc Fiscal';
+  const now=new Date();now.setHours(0,0,0,0);const y=now.getFullYear();
+  const all=[...calendarItems(y),...calendarItems(y+1)].filter(e=>e.date>=now).sort((a,b)=>a.date-b.date).slice(0,40);
+  const mon=d=>d.toLocaleDateString(LOC(),{month:'short'}).replace('.','');
+  let h=`<div class="fade" style="--c:var(--purple);display:flex;flex-direction:column;gap:16px"><div class="bar-top"><a class="back" href="#">← ${t('Toate','Все')}</a><div class="ctitle"><span class="ic">${IC.calendar}</span><div><h2>${t('Calendar fiscal','Налоговый календарь')}</h2><p>${t('Termenele care urmează','Ближайшие сроки')}</p></div></div></div>
+   <div class="note">${t('Când termenul cade într-o zi de odihnă, se mută pe următoarea zi lucrătoare. Verifică mereu pe sfs.md.','Если срок выпадает на выходной, он переносится на следующий рабочий день. Проверяйте на sfs.md.')}</div><div class="cal">`;
+  let lastM='';
+  all.forEach(e=>{const mk=e.date.toLocaleDateString(LOC(),{month:'long',year:'numeric'});if(mk!==lastM){h+=`<div class="mhead">${mk.charAt(0).toUpperCase()+mk.slice(1)}</div>`;lastM=mk}
+   const days=Math.round((e.date-now)/864e5);
+   h+=`<div class="ev"><div class="d"><b>${e.date.getDate()}</b><small>${mon(e.date)}</small></div><div><h3>${e.ti}</h3>${e.de?`<p>${e.de}</p>`:''}<span class="who">${e.who}</span>${days<=14?`<span class="soon">${days===0?t('azi','сегодня'):t('peste ','через ')+days+t(' zile',' дн.')}</span>`:''}</div></div>`});
+  $('view').innerHTML=h+'</div></div>';window.scrollTo(0,0);
+}
+
+/* ================= Quiz ================= */
+const QUIZ=()=>[
+ [t('Care e cota standard a impozitului pe venit în Moldova în 2026?','Какова стандартная ставка подоходного налога в Молдове в 2026?'),['7%','12%','18%','20%'],1,t('Cota unică e 12%, pentru persoane fizice și firme.','Единая ставка 12% для физлиц и фирм.')],
+ [t('Cât e scutirea personală anuală în 2026?','Каково годовое личное освобождение в 2026?'),['10 620 lei','21 780 lei','29 700 lei','40 000 lei'],2,t('29 700 lei pe an, adică 2 475 lei pe lună. 40 000 lei e propunerea pentru 2027.','29 700 лей в год, т.е. 2 475 в месяц. 40 000 — предложение на 2027.')],
+ [t('Cine plătește CNAS de 24%?','Кто платит CNAS 24%?'),[t('Angajatul','Работник'),t('Angajatorul','Работодатель'),t('Banca','Банк'),t('Statul','Государство')],1,t('Angajatorul, peste salariul brut. Angajatul plătește CNAM 9%.','Работодатель, сверх брутто. Работник платит CNAM 9%.')],
+ [t('Ce cotă de TVA se aplică pentru restaurante (HoReCa)?','Какая ставка НДС для ресторанов (HoReCa)?'),['0%','8%','12%','20%'],1,t('Cota redusă de 8%.','Льготная ставка 8%.')],
+ [t('Cu cât se impozitează dividendele unei persoane fizice?','Как облагаются дивиденды физлица?'),['6%','12%','15%','0%'],0,t('6%, reținut la sursă de firmă.','6%, удерживается фирмой у источника.')],
+ [t('Ce arată DAE la un credit?','Что показывает ЭПС кредита?'),[t('Doar dobânda','Только ставку'),t('Costul real, cu comisioane','Реальную стоимость с комиссиями'),t('Rata lunară','Ежемесячный платёж'),t('Suma maximă','Максимальную сумму')],1,t('DAE include dobânda și toate comisioanele.','ЭПС включает ставку и все комиссии.')],
+ [t('Un produs costă 100 lei și îl vinzi cu 130 fără TVA. Care e marja?','Товар стоит 100 лей, продаёте за 130 без НДС. Какая маржа?'),['30%','23%','13%','43%'],1,t('Marja = 30 / 130 ≈ 23%. Adaosul e 30%.','Маржа = 30 / 130 ≈ 23%. Наценка 30%.')],
+ [t('Cât plătește antreprenorul independent din venit (până la 1,2 mil. lei/an)?','Сколько платит независимый предприниматель с дохода (до 1,2 млн лей/год)?'),['1%','4%','12%','15%'],3,t('15% impozit unic, în care intră și CNAS, CNAM și taxele locale.','15% единый налог, включая CNAS, CNAM и местные сборы.')],
+ [t('Până la ce dată se plătesc lunar impozitele pe salarii?','До какого числа ежемесячно платятся налоги с зарплат?'),['10','15','25','30'],2,t('Până pe 25 a lunii următoare.','До 25 числа следующего месяца.')],
+ [t('Cât plătește angajatorul din concediul medical și pentru câte zile?','Сколько и за сколько дней больничного платит работодатель?'),[t('100%, 3 zile','100%, 3 дня'),t('75%, primele 5 zile','75%, первые 5 дней'),t('60%, 10 zile','60%, 10 дней'),t('Nimic','Ничего')],1,t('Primele 5 zile, cu 75% din salariul mediu (maximum 15 zile pe an).','Первые 5 дней по 75% среднего заработка (максимум 15 дней в год).')]
 ];
-const GROUPS=['Salarii & angajați','Firma ta','Bani & credite'];
-const TIPS=['Scutirea personală în 2026 e <b>29 700 lei pe an</b>, adică 2 475 lei pe lună.','Salariul minim din 2026 e <b>6 300 lei</b> pe lună.','DAE arată <b>costul real</b> al unui credit, cu tot cu comisioanele.','Dividendele se impozitează cu doar <b>6%</b>.','Dobânzile la depozite se impozitează cu <b>6%</b> la sursă.','Prima oră peste program se plătește cu cel puțin <b>150%</b>.','Firma plătește <b>CNAS 24%</b> peste salariul brut.','Un IMM fără TVA poate plăti doar <b>4% din venit</b>.'];
+let qz=null;
+function quizView(){
+  document.title='Quiz · Calc Fiscal';const Q=QUIZ();if(!qz||qz.lang!==lang)qz={i:0,res:[],lang};
+  const bar=`<div class="prog">${Q.map((_,k)=>`<i class="${qz.res[k]===true?'r':qz.res[k]===false?'w':k===qz.i?'c':''}"></i>`).join('')}</div>`;
+  let body;
+  if(qz.i>=Q.length){const sc=qz.res.filter(x=>x).length;
+    body=`<div class="hero"><div class="l">${t('Rezultatul tău','Ваш результат')}</div><div class="v">${sc} / ${Q.length}</div><div class="s">${sc>=9?t('Excelent! Ești gata de examen.','Отлично! Готовы к экзамену.'):sc>=6?t('Bine! Mai repetă câteva reguli.','Хорошо! Повторите несколько правил.'):t('Mai încearcă, data viitoare iese mai bine.','Попробуйте ещё раз.')}</div></div><button class="btn pri" id="again">${t('Încă o dată','Ещё раз')}</button>`;}
+  else{const [q,o]=Q[qz.i];body=`<div class="q"><span class="lbl" style="font-weight:800;color:var(--muted)">${t('Întrebarea','Вопрос')} ${qz.i+1} / ${Q.length}</span><h3>${q}</h3>${o.map((x,k)=>`<button class="opt" data-k="${k}">${x}</button>`).join('')}<div id="expl"></div></div>`;}
+  $('view').innerHTML=`<div class="fade" style="--c:var(--purple);display:flex;flex-direction:column;gap:16px"><div class="bar-top"><a class="back" href="#">← ${t('Toate','Все')}</a><div class="ctitle"><span class="ic">${IC.quiz}</span><div><h2>${t('Quiz fiscal','Налоговый квиз')}</h2><p>${t('10 întrebări despre regulile din 2026','10 вопросов о правилах 2026')}</p></div></div></div><div class="card">${bar}${body}</div></div>`;
+  const ag=$('again');if(ag)ag.onclick=()=>{qz={i:0,res:[],lang};quizView()};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const [,,ok,ex]=Q[qz.i],k=+b.dataset.k;qz.res[qz.i]=k===ok;
+    document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===ok)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+    $('expl').innerHTML=`<div class="note ${k===ok?'ok':'warn'}"><b>${k===ok?t('Corect!','Верно!'):t('Nu chiar.','Не совсем.')}</b> ${ex}</div><button class="btn pri" id="nx" style="margin-top:12px">${qz.i+1<Q.length?t('Următoarea →','Дальше →'):t('Vezi rezultatul','Результат')}</button>`;
+    $('nx').onclick=()=>{qz.i++;quizView()};$('nx').focus()});
+  window.scrollTo(0,0);
+}
 
-/* ===== Randare ===== */
+/* ================= Memorie locală ================= */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=LS.get('cf-favs',[]),hist=LS.get('cf-hist',[]),vals=LS.get('cf-vals',{});
+function pushHist(id,hl,hv){hist=hist.filter(h=>h.id!==id);hist.unshift({id,hl,hv,ts:Date.now()});hist=hist.slice(0,8);LS.set('cf-hist',hist)}
+
+/* ================= Randare ================= */
 const $=id=>document.getElementById(id);
-const store={};
-let tip=Math.floor(Math.random()*TIPS.length);
+const GROUPS=()=>[t('Salarii & angajați','Зарплаты и сотрудники'),t('Firma ta','Ваша фирма'),t('Bani & credite','Деньги и кредиты')];
+const TIPS=()=>[t('Scutirea personală în 2026 e <b>29 700 lei pe an</b>.','Личное освобождение в 2026 — <b>29 700 лей в год</b>.'),t('Salariul minim din 2026 e <b>6 300 lei</b> pe lună.','Минимальная зарплата в 2026 — <b>6 300 лей</b> в месяц.'),t('DAE arată <b>costul real</b> al unui credit.','ЭПС показывает <b>реальную стоимость</b> кредита.'),t('Dividendele se impozitează cu doar <b>6%</b>.','Дивиденды облагаются всего <b>6%</b>.'),t('Dobânzile la depozite: impozit de <b>6%</b> la sursă.','Проценты по депозитам: налог <b>6%</b> у источника.'),t('Firma plătește <b>CNAS 24%</b> peste salariul brut.','Фирма платит <b>CNAS 24%</b> сверх брутто.'),t('Din 2026 freelancerii pot lucra ca <b>antreprenori independenți</b> cu 15%.','С 2026 фрилансеры могут работать как <b>независимые предприниматели</b> по 15%.'),t('Impozitele pe salarii se plătesc până pe <b>25</b> a lunii următoare.','Налоги с зарплат платятся до <b>25</b> числа следующего месяца.')];
+let tip=Math.floor(Math.random()*8);
+const relTime=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return t('acum','только что');if(m<60)return m+t(' min în urmă',' мин назад');const h=Math.round(m/60);if(h<24)return h+t(' h în urmă',' ч назад');return Math.round(h/24)+t(' zile în urmă',' дн. назад')};
+function tileHTML(c){return `<a class="tile" href="#${c.id}" style="--c:${c.c}">${favs.includes(c.id)?'<span class="star" aria-label="favorit">★</span>':''}<span class="ic">${IC[c.id]}</span><b>${c.name}</b><small>${c.desc}</small></a>`}
 function home(){
   document.title='Calculator Fiscal Moldova';
-  let h=`<div class="fade" style="display:flex;flex-direction:column;gap:22px"><div class="bubble" id="tip"><button id="next" aria-label="Alt sfat">alt sfat ↻</button>${TIPS[tip]}</div>`;
-  GROUPS.forEach((g,gi)=>{h+=`<section class="group"><h2><span>${g}</span></h2><div class="tiles">`;
-    CALCS.filter(c=>c.g===gi).forEach(c=>{h+=`<a class="tile" href="#${c.id}" style="--c:${c.c}"><span class="ic">${IC[c.id]}</span><b>${c.name}</b><small>${c.desc}</small></a>`});h+='</div></section>'});
+  let h=`<div class="fade" style="display:flex;flex-direction:column;gap:22px"><div class="bubble" id="tip"><button id="next">${t('alt sfat ↻','ещё совет ↻')}</button><span id="tipt">${TIPS()[tip%8]}</span></div>`;
+  const fc=favs.map(id=>CALCS.find(c=>c.id===id)).filter(Boolean);
+  if(fc.length)h+=`<section class="group"><h2><span>★ ${t('Favorite','Избранное')}</span></h2><div class="tiles">${fc.map(tileHTML).join('')}</div></section>`;
+  const hc=hist.filter(x=>CALCS.find(c=>c.id===x.id));
+  if(hc.length)h+=`<section class="group"><h2><span>${t('Calcule recente','Недавние расчёты')}</span></h2><div class="chips">${hc.map(x=>{const c=CALCS.find(c=>c.id===x.id);return `<a class="chip" href="#${c.id}" style="--c:${c.c}"><span class="ic">${IC[c.id]}</span><span><b>${c.name}: ${x.hv}</b><small>${relTime(x.ts)}</small></span></a>`}).join('')}</div></section>`;
+  h+=`<section class="group"><h2><span>${t('Instrumente','Инструменты')}</span></h2><div class="tiles">
+   <a class="tile" href="#calendar" style="--c:var(--purple)"><span class="ic">${IC.calendar}</span><b>${t('Calendar fiscal','Налоговый календарь')}</b><small>${t('Termenele care urmează','Ближайшие сроки')}</small></a>
+   <a class="tile" href="#quiz" style="--c:var(--purple)"><span class="ic">${IC.quiz}</span><b>${t('Quiz fiscal','Налоговый квиз')}</b><small>${t('Testează-ți cunoștințele','Проверьте знания')}</small></a></div></section>`;
+  GROUPS().forEach((g,gi)=>{h+=`<section class="group"><h2><span>${g}</span></h2><div class="tiles">${CALCS.filter(c=>c.g===gi).map(tileHTML).join('')}</div></section>`});
   $('view').innerHTML=h+'</div>';
-  $('next').onclick=()=>{tip=(tip+1)%TIPS.length;$('tip').lastChild.remove();$('tip').insertAdjacentHTML('beforeend',TIPS[tip])};
+  $('next').onclick=()=>{tip=(tip+1)%8;$('tipt').innerHTML=TIPS()[tip]};
 }
-function fieldHTML(f,c){const lab=typeof f.label==='function'?'':f.label;
-  if(f.t==='num')return `<div class="field" data-f="${f.id}"><label for="f-${f.id}">${lab}</label><div class="inp"><input type="number" id="f-${f.id}" inputmode="decimal" min="0" step="any" value="${f.value}"><span class="u">${f.u}</span></div></div>`;
+function fieldHTML(f){const lab=typeof f.label==='function'?'':f.label,u=f.u===null?cur():f.u;
+  if(f.t==='sub')return `<div class="field" data-f="${f.id}"><div class="sub">${lab}</div></div>`;
+  if(f.t==='num')return `<div class="field" data-f="${f.id}"><label for="f-${f.id}">${lab}</label><div class="inp"><input type="number" id="f-${f.id}" inputmode="decimal" min="0" step="any" value="${f.value}">${u?`<span class="u">${u}</span>`:''}</div></div>`;
   if(f.t==='sel')return `<div class="field" data-f="${f.id}"><label for="f-${f.id}">${lab}</label><div class="inp"><select id="f-${f.id}">${f.opts.map(([v,l])=>`<option value="${v}"${v==f.value?' selected':''}>${l}</option>`).join('')}</select></div></div>`;
-  if(f.t==='chk')return `<div class="field" data-f="${f.id}"><label class="check" style="color:var(--fg)"><input type="checkbox" id="f-${f.id}"${f.value?' checked':''}> ${lab}</label></div>`;
+  if(f.t==='chk')return `<div class="field" data-f="${f.id}"><label class="check"><input type="checkbox" id="f-${f.id}"${f.value?' checked':''}> ${lab}</label></div>`;
   if(f.t==='seg')return `<div class="field" data-f="${f.id}"><div class="seg" role="group" id="f-${f.id}">${f.opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===f.value}">${l}</button>`).join('')}</div></div>`;
 }
-function readVals(c){const v={};c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el)return;
+function readVals(c){const v={};c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el||f.t==='sub')return;
   if(f.t==='num')v[f.id]=Math.max(0,parseFloat(el.value)||0);else if(f.t==='sel')v[f.id]=el.value;else if(f.t==='chk')v[f.id]=el.checked;else v[f.id]=el.querySelector('[aria-pressed="true"]').dataset.v});return v}
+let curCalc=null,lastOut=null,histTimer=null;
 function open(c){
-  document.title=c.name+' · Calc Fiscal';
-  const saved=store[c.id];
+  curCalc=c;document.title=c.name+' · Calc Fiscal';
+  const fav=favs.includes(c.id);
   $('view').innerHTML=`<div class="fade" style="--c:${c.c};display:flex;flex-direction:column;gap:16px">
-    <div class="bar-top"><a class="back" href="#">← Toate</a><div class="ctitle"><span class="ic">${IC[c.id]}</span><div><h2>${c.name}</h2><p>${c.desc}</p></div></div></div>
-    <div class="panel"><div class="card" id="in">${c.fields.map(f=>fieldHTML(f,c)).join('')}</div><div class="card" id="out"></div></div></div>`;
-  if(saved)c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el||!(f.id in saved))return;const x=saved[f.id];
-    if(f.t==='num'||f.t==='sel')el.value=x;else if(f.t==='chk')el.checked=x;else el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===x))});
+    <div class="bar-top"><a class="back" href="#">← ${t('Toate','Все')}</a><div class="ctitle"><span class="ic">${IC[c.id]}</span><div><h2>${c.name}</h2><p>${c.desc}</p></div></div>
+    <button class="fav" id="fav" aria-pressed="${fav}" aria-label="${t('Favorit','Избранное')}" title="${t('Adaugă la favorite','В избранное')}">${fav?'★':'☆'}</button></div>
+    <div class="panel"><div class="card" id="in">${c.fields.map(fieldHTML).join('')}</div>
+    <div class="card" id="outc"><div id="out" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="actions"><button class="btn pri" id="copy">${t('Copiază rezultatul','Скопировать результат')}</button><button class="btn" id="share" hidden>${t('Trimite','Отправить')}</button><span class="toast" id="toast" aria-live="polite"></span></div>
+    <textarea id="cpy" readonly hidden style="width:100%;min-height:120px;border:3px solid var(--ink);border-radius:12px;padding:8px;font:inherit;background:var(--surface2);color:var(--fg)"></textarea></div></div>
+    <details class="learn"><summary>${t('Cum se calculează?','Как это считается?')}</summary><ol>${c.learn.map(x=>`<li>${x}</li>`).join('')}</ol><p>${t('Baza legală: ','Правовая основа: ')}${c.law}</p></details></div>`;
+  const sv=vals[c.id];
+  if(sv)c.fields.forEach(f=>{const el=$('f-'+f.id);if(!el||!(f.id in sv))return;const x=sv[f.id];
+    if(f.t==='num'||f.t==='sel')el.value=x;else if(f.t==='chk')el.checked=x;else if(f.t==='seg')el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===x))});
   const go=()=>compute(c);
   $('in').addEventListener('input',go);$('in').addEventListener('change',go);
   $('in').querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));go()}));
+  $('fav').onclick=()=>{const on=!favs.includes(c.id);favs=on?[...favs,c.id]:favs.filter(x=>x!==c.id);LS.set('cf-favs',favs);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'★':'☆';toast(on?t('Adăugat la favorite','Добавлено в избранное'):t('Scos din favorite','Удалено из избранного'))};
+  $('copy').onclick=copyResult;
+  if(navigator.share&&!/claude/.test(location.hostname)){$('share').hidden=false;$('share').onclick=()=>navigator.share({title:c.name,text:resultText()}).catch(()=>{})}
   go();window.scrollTo(0,0);
 }
+function toast(m){const el=$('toast');if(!el)return;el.textContent=m;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=''},2200)}
+function resultText(){if(!lastOut||!curCalc)return'';const o=lastOut;
+  return `${curCalc.name}\n${o.hl}: ${o.hv}${o.hs?' ('+o.hs+')':''}\n`+o.lines.map(l=>`• ${l.k.trim()}: ${l.n}`).join('\n')+`\n— Calc Fiscal Moldova 2026`}
+function copyResult(){const txt=resultText(),ta=$('cpy');
+  const fallback=()=>{ta.hidden=false;ta.value=txt;ta.focus();ta.select();toast(t('Textul e selectat: copiază-l','Текст выделен: скопируйте'))};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(t('Copiat! Lipește-l în Telegram sau Viber','Скопировано! Вставьте в Telegram или Viber')),fallback)}catch(e){fallback()}}
 function compute(c){
-  const v=readVals(c);store[c.id]=v;
-  c.fields.forEach(f=>{const w=document.querySelector(`[data-f="${f.id}"]`);if(f.show)w.hidden=!f.show(v);if(typeof f.label==='function')w.querySelector('label').textContent=f.label(v)});
-  const o=c.run(v);let h=`<div class="hero"><div class="l">${o.hl}</div><div class="v">${o.hv}</div>${o.hs?`<div class="s">${o.hs}</div>`:''}</div>`;
+  const v=readVals(c);vals[c.id]=v;LS.set('cf-vals',vals);
+  c.fields.forEach(f=>{const w=document.querySelector(`[data-f="${f.id}"]`);if(!w)return;if(f.show)w.hidden=!f.show(v);if(typeof f.label==='function'){const lb=w.querySelector('label');if(lb)lb.textContent=f.label(v)}});
+  const o=c.run(v);lastOut=o;let h=`<div class="hero"><div class="l">${o.hl}</div><div class="v">${o.hv}</div>${o.hs?`<div class="s">${o.hs}</div>`:''}</div>`;
   h+=`<div class="lines">${o.lines.map(l=>`<div class="line ${l.c}"><span class="k">${l.k}${l.s?`<small>${l.s}</small>`:''}</span><span class="n">${l.n}</span></div>`).join('')}</div>`;
   if(o.bar){const tot=o.bar.reduce((s,b)=>s+Math.max(0,b[0]),0)||1;h+=`<div class="stack" aria-hidden="true">${o.bar.filter(b=>b[0]>0).map(b=>`<i style="width:${b[0]/tot*100}%;background:${b[1]}"></i>`).join('')}</div><div class="legend">${o.bar.map(b=>`<span><b style="background:${b[1]}"></b>${b[2]}</span>`).join('')}</div>`}
-  (o.notes||[]).forEach(([k,t])=>h+=`<div class="note ${k}">${t}</div>`);
+  (o.notes||[]).forEach(([k,x])=>h+=`<div class="note ${k}">${x}</div>`);
   if(o.table)h+=`<div class="tbl"><table><thead><tr>${o.table.h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.table.r.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  $('out').innerHTML=h;
+  $('out').innerHTML=h;const ta=$('cpy');if(ta)ta.hidden=true;
+  clearTimeout(histTimer);histTimer=setTimeout(()=>pushHist(c.id,o.hl,o.hv),800);
 }
-function route(){const id=location.hash.slice(1),c=CALCS.find(x=>x.id===id);c?open(c):home()}
-window.addEventListener('hashchange',route);route();
+function chrome(){
+  document.documentElement.lang=lang;
+  $('tagline').textContent=t('22 de calculatoare de bani pentru Moldova','22 финансовых калькулятора для Молдовы');
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  $('foot').innerHTML=t('Rezultatele sunt orientative și folosesc regulile din 2026. Nu înlocuiesc un contabil sau un consultant financiar. Modificările propuse pentru 2027 nu sunt incluse.','Результаты ориентировочные, по правилам 2026 года. Не заменяют бухгалтера или финансового консультанта. Предложенные изменения на 2027 не учтены.')+
+   ` ${t('Surse','Источники')}: <a href="https://sfs.md" target="_blank" rel="noopener">sfs.md</a>, <a href="https://cnas.gov.md" target="_blank" rel="noopener">cnas.gov.md</a>, <a href="https://assets.kpmg.com/content/dam/kpmg/md/pdf/2026/Tax-Card-MD-2026-RO.pdf" target="_blank" rel="noopener">KPMG 2026</a>, <a href="https://mded.gov.md/wp-content/uploads/2026/02/freelanceri-ghid-combined.pdf" target="_blank" rel="noopener">${t('Ghid antreprenori independenți','Гид для предпринимателей')}</a>, <a href="https://bnm.md" target="_blank" rel="noopener">bnm.md</a>.`;
+}
+function route(){const id=location.hash.slice(1);if(id==='calendar')return calView();if(id==='quiz')return quizView();const c=CALCS.find(x=>x.id===id);curCalc=null;c?open(c):home()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;LS.set('cf-lang',lang);try{localStorage.setItem('cf-lang',lang)}catch(e){}buildCalcs();chrome();route()});
+window.addEventListener('hashchange',route);
+buildCalcs();chrome();route();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
